@@ -58,7 +58,7 @@
 
   <main class="main-container" id="main-content">
     <!-- ==================================================================
-         1. OVERVIEW (MERGED HERO + SCENARIO BRIEFING & 2 STAKEHOLDERS)
+         1. OVERVIEW (BALANCED HERO + COMPACT SCENARIO DOSSIER)
          ================================================================== -->
     <section class="tab-panel active" id="panel-overview" data-section="overview">
       <div class="hero-grid overview-split-grid">
@@ -79,45 +79,41 @@
           <p class="quiet-disclaimer" id="hero-disclaimer"></p>
         </div>
 
-        <!-- Scenario Briefing + 2 Stakeholders (Always-visible Goals & Risks) -->
+        <!-- Compact Scenario Briefing + 2 Faction Dossiers -->
         <div class="overview-scenario-col">
           <div class="briefing-callout overview-briefing-card">
             <p class="eyebrow" id="scenario-eyebrow"></p>
             <h2 class="section-title overview-scenario-title" id="scenario-title"></h2>
-            <p class="section-lead overview-lead" id="scenario-context"></p>
-            <p class="section-body-text overview-extended" id="scenario-extended-context"></p>
+            <p class="overview-lead" id="scenario-context"></p>
+
+            <details class="stk-details briefing-more">
+              <summary><span class="disc-glyph"></span>Deeper context &amp; 4-stage pipeline</summary>
+              <div class="briefing-more-body">
+                <p class="overview-extended" id="scenario-extended-context"></p>
+                <div class="pipeline-mini-grid" id="scenario-pipeline-grid"></div>
+              </div>
+            </details>
           </div>
 
           <div class="stakeholders-grid" id="stakeholders-grid"></div>
         </div>
       </div>
-
-      <!-- Optional 4-Stage System Pipeline Overview -->
-      <details class="disclosure-drawer overview-pipeline-drawer">
-        <summary class="disclosure-summary">
-          <span>[+] AI Credit Evaluation Pipeline</span>
-          <span class="disclosure-hint">4 Stages</span>
-        </summary>
-        <div class="disclosure-body">
-          <div class="pipeline-grid" id="scenario-pipeline-grid"></div>
-        </div>
-      </details>
     </section>
 
     <!-- ==================================================================
-         2. SIMULATOR (8 DISCRETE MULTIPLE-CHOICE LEVERS × 8 OUTCOME METERS)
+         2. SIMULATOR (COMPACT SWITCH BANKS × 8 SEGMENTED OUTCOME METERS)
          ================================================================== -->
     <section class="tab-panel" id="panel-simulator" data-section="simulator">
-      <!-- Top Preset Selector Bar -->
+      <!-- Single-Row Preset Switch Strip -->
       <div class="sim-preset-bar">
         <div class="sim-preset-top">
           <div class="presets-inline" id="simulator-presets-grid" role="group" aria-label="Policy presets"></div>
-          <button type="button" class="btn-utility" id="reset-neutral-btn">Reset [Preset B]</button>
+          <button type="button" class="btn-utility" id="reset-neutral-btn" title="Reset to Preset B (Balanced & Inclusive)">Reset</button>
         </div>
-        <details class="inline-rationale-details" id="preset-rationale-details" open>
+        <details class="inline-rationale-details" id="preset-rationale-details">
           <summary class="inline-rationale-summary">
             <span class="active-doctrine-pill" id="active-preset-badge">PRESET B: BALANCED &amp; INCLUSIVE</span>
-            <span class="inline-why-link">Preset takeaway</span>
+            <span class="inline-why-link"><span class="disc-glyph"></span>Preset takeaway</span>
           </summary>
           <p class="inline-rationale-text" id="preset-rationale-box"></p>
         </details>
@@ -125,16 +121,19 @@
 
       <!-- Main Two-Column Control Desk -->
       <div class="simulator-workspace">
-        <!-- LEFT: 8 Multiple-Choice Policy Levers -->
+        <!-- LEFT: 8 Tactile 3-Way Switch Modules -->
         <div class="sim-controls-col">
           <div class="col-header-line">
             <h3 class="panel-heading">POLICY LEVERS (V1&ndash;V8)</h3>
-            <span class="quiet-meta">Select 1 option per variable</span>
+            <div class="col-header-tools">
+              <span class="quiet-meta">[?] = details</span>
+              <button type="button" class="micro-link-btn" id="toggle-all-levers-btn">Expand All</button>
+            </div>
           </div>
           <div class="variables-ledger" id="decision-variables-container"></div>
         </div>
 
-        <!-- RIGHT: 8 High-Contrast Outcome Meters + Math Trace + Interaction Alerts -->
+        <!-- RIGHT: 8 High-Contrast Outcome Meters + Math Trace + Event Alerts -->
         <div class="sim-dashboard-col">
           <div class="col-header-line">
             <h3 class="panel-heading">OUTCOME METERS (I1&ndash;I8)</h3>
@@ -143,16 +142,16 @@
 
           <div class="indicators-ledger" id="consequence-indicators-container"></div>
 
-          <!-- Inline Math Trace (Opens when user clicks an indicator meter) -->
+          <!-- Inline Math Trace Console (Opens when user clicks an indicator meter) -->
           <div class="formula-inspector-box hidden" id="formula-inspector-card"></div>
 
-          <!-- Active Triggered Interaction Alerts -->
+          <!-- Active Triggered Interaction Event Banners -->
           <div id="active-alerts-strip" class="active-alerts-strip"></div>
 
           <!-- Full Conditional Interaction Rules Drawer -->
           <details class="disclosure-drawer compact-drawer">
             <summary class="disclosure-summary">
-              <span>[+] Conditional Interaction Rules (<span id="triggered-count-badge">0 / 8 active</span>)</span>
+              <span><span class="disc-glyph"></span>Rule Triggers (<span id="triggered-count-badge">1 / 8 active</span>)</span>
               <span class="disclosure-hint">INT1&ndash;INT6 &middot; Test Rules</span>
             </summary>
             <div class="disclosure-body">
@@ -162,12 +161,12 @@
         </div>
       </div>
 
-      <!-- Secondary Simulator Tools -->
+      <!-- Secondary Simulator Drawers -->
       <div class="sim-secondary-drawers">
         <details class="disclosure-drawer">
           <summary class="disclosure-summary">
-            <span>[+] 8-Indicator Balance Radar</span>
-            <span class="disclosure-hint" id="radar-range-hint">RANGE 50&ndash;80</span>
+            <span><span class="disc-glyph"></span>8-Indicator Balance Radar</span>
+            <span class="disclosure-hint" id="radar-range-hint">SPAN 43&ndash;80</span>
           </summary>
           <div class="disclosure-body">
             <div class="radar-box">
@@ -185,8 +184,8 @@
 
         <details class="disclosure-drawer">
           <summary class="disclosure-summary">
-            <span>[+] Compare Policies Side-by-Side</span>
-            <span class="disclosure-hint">6 Presets &amp; Saved</span>
+            <span><span class="disc-glyph"></span>Compare Policies Side-by-Side</span>
+            <span class="disclosure-hint">Scorecards &amp; Saved Runs</span>
           </summary>
           <div class="disclosure-body">
             <div class="compare-header">
@@ -200,44 +199,69 @@
                 <button type="button" class="btn-utility" id="clear-snapshots-btn">Clear</button>
               </div>
             </div>
-            <div class="table-scroll-wrap" id="comparison-table-container"></div>
+            <div class="scorecards-compare-grid" id="comparison-cards-container"></div>
           </div>
         </details>
       </div>
     </section>
 
     <!-- ==================================================================
-         3. MODEL & ETHICS (MAIN RULES TABLE, INTERACTIONS, GROUNDING & APA REFS)
+         3. MODEL & ETHICS (RETRO RULE CODEX, DILEMMAS & SOURCE ARCHIVE)
          ================================================================== -->
     <section class="tab-panel" id="panel-model" data-section="model">
       <div class="briefing-callout">
         <p class="eyebrow" id="model-eyebrow"></p>
-        <h2 class="section-title" id="model-title"></h2>
+        <h2 class="section-title compact-mb" id="model-title"></h2>
         <div class="equation-blocks" aria-label="Scoring formula overview">
           <div class="eq-step"><span class="eq-num">50</span><span class="eq-lbl">Baseline</span></div>
           <span class="eq-op">+</span>
-          <div class="eq-step"><span class="eq-num">&Sigma; Direct</span><span class="eq-lbl">8 Variables (V1&ndash;V8)</span></div>
+          <div class="eq-step"><span class="eq-num">&Sigma; Direct</span><span class="eq-lbl">8 Levers (V1&ndash;V8)</span></div>
           <span class="eq-op">+</span>
-          <div class="eq-step"><span class="eq-num">&Sigma; Interactions</span><span class="eq-lbl">6 Pairs (INT1&ndash;INT6)</span></div>
+          <div class="eq-step"><span class="eq-num">&Delta; Combos</span><span class="eq-lbl">6 Pairs (INT1&ndash;INT6)</span></div>
           <span class="eq-op">=</span>
           <div class="eq-step eq-final"><span class="eq-num">0&ndash;100</span><span class="eq-lbl">Clamped Score</span></div>
         </div>
-        <code class="formula-code-block" id="model-formula-text"></code>
-        <p class="section-body-text compact-mb" id="model-weight-explanation"></p>
         <p class="quiet-disclaimer" id="model-hypothetical-banner"></p>
+
+        <details class="stk-details briefing-more">
+          <summary><span class="disc-glyph"></span>Formula &amp; evidence-tier calibration</summary>
+          <div class="briefing-more-body">
+            <code class="formula-code-block" id="model-formula-text"></code>
+            <p class="drawer-note compact-mb" id="model-weight-explanation"></p>
+          </div>
+        </details>
       </div>
 
-      <h3 class="mini-section-heading">DIRECT DECISION RULES (V1&ndash;V8)</h3>
-      <div class="table-scroll-wrap model-sheet-wrap" id="main-rules-table-wrap"></div>
+      <h3 class="mini-section-heading">CORE ETHICAL DILEMMAS</h3>
+      <div class="tradeoffs-grid" id="tradeoffs-grid"></div>
 
-      <h3 class="mini-section-heading">PAIRWISE INTERACTION RULES (INT1&ndash;INT6)</h3>
-      <div class="table-scroll-wrap model-sheet-wrap" id="interactions-doc-table-wrap"></div>
+      <div class="codex-heading-row">
+        <h3 class="mini-section-heading no-margin">POLICY MODULE CODEX (V1&ndash;V8)</h3>
+        <button type="button" class="btn-utility" id="toggle-all-direct-btn">Expand All</button>
+      </div>
+      <div class="accordion-stack" id="direct-codex-stack"></div>
 
-      <h3 class="mini-section-heading">GROUNDING, ASSUMPTIONS, TRADE-OFFS &amp; REFERENCES</h3>
+      <div class="codex-heading-row">
+        <h3 class="mini-section-heading no-margin">PAIRWISE COMBO CODEX (INT1&ndash;INT6)</h3>
+        <button type="button" class="btn-utility" id="toggle-all-int-btn">Expand All</button>
+      </div>
+      <div class="accordion-stack" id="interactions-codex-stack"></div>
+
+      <h3 class="mini-section-heading">BENCHMARKS, GROUNDING &amp; SOURCE ARCHIVE</h3>
       <div class="accordion-stack">
-        <details class="disclosure-drawer" open>
+        <details class="disclosure-drawer">
           <summary class="disclosure-summary">
-            <span>[+] Grounding, Surprising Trade-Offs &amp; Model Boundaries</span>
+            <span><span class="disc-glyph"></span>Worked Policy Benchmarks</span>
+            <span class="disclosure-hint">6 Preset Scorecards</span>
+          </summary>
+          <div class="disclosure-body">
+            <div class="scorecards-compare-grid" id="preset-benchmarks-grid"></div>
+          </div>
+        </details>
+
+        <details class="disclosure-drawer">
+          <summary class="disclosure-summary">
+            <span><span class="disc-glyph"></span>Grounding, Surprising Trade-Offs &amp; Boundaries</span>
             <span class="disclosure-hint">Evidence vs. Assumptions</span>
           </summary>
           <div class="disclosure-body">
@@ -247,41 +271,25 @@
 
         <details class="disclosure-drawer">
           <summary class="disclosure-summary">
-            <span>[+] Key Assumptions &amp; Limitations Matrix</span>
-            <span class="disclosure-hint">5 Structural Scope Limits</span>
+            <span><span class="disc-glyph"></span>Key Assumptions, Scope Limits &amp; IS 201 Pillars</span>
+            <span class="disclosure-hint">5 Limits &middot; 6 Pillars</span>
           </summary>
           <div class="disclosure-body">
-            <div class="table-scroll-wrap" id="assumptions-table-wrap"></div>
-          </div>
-        </details>
-
-        <details class="disclosure-drawer">
-          <summary class="disclosure-summary">
-            <span>[+] Worked Preset Benchmarks (Live Score Matrix)</span>
-            <span class="disclosure-hint">6 Benchmark Policies</span>
-          </summary>
-          <div class="disclosure-body">
-            <div class="table-scroll-wrap" id="preset-benchmarks-table-wrap"></div>
-          </div>
-        </details>
-
-        <details class="disclosure-drawer">
-          <summary class="disclosure-summary">
-            <span>[+] IS 201 Course Concepts Applied</span>
-            <span class="disclosure-hint">3 Core Pillars + 3 Applied Areas</span>
-          </summary>
-          <div class="disclosure-body">
+            <h4 class="codex-sublabel">MODEL ASSUMPTIONS &amp; STRUCTURAL LIMITS</h4>
+            <div class="assumptions-cards-grid" id="assumptions-cards-grid"></div>
+            <h4 class="codex-sublabel top-gap">IS 201 COURSE PILLARS APPLIED</h4>
             <div class="concepts-grid" id="course-concepts-grid"></div>
           </div>
         </details>
 
-        <details class="disclosure-drawer" id="references-drawer" open>
+        <details class="disclosure-drawer" id="references-drawer">
           <summary class="disclosure-summary">
-            <span>[+] Consolidated References (APA Format)</span>
+            <span><span class="disc-glyph"></span>Consolidated Source Archive (APA)</span>
             <span class="disclosure-hint" id="references-count-badge">28 Sources</span>
           </summary>
           <div class="disclosure-body">
-            <div class="table-scroll-wrap" id="references-table-wrap"></div>
+            <div class="ref-filter-bar" id="references-filter-bar" role="group" aria-label="Filter references by topic"></div>
+            <div class="ref-archive-list" id="references-archive-list"></div>
           </div>
         </details>
       </div>

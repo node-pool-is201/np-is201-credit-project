@@ -74,6 +74,7 @@ window.SITE_CONTENT = {
     {
       "id": "preset-b",
       "code": "Preset B",
+      "chipLabel": "B · Balanced",
       "name": "Balanced & Inclusive",
       "shortSummary": "Consented cash-flow, boosted trees, targeted review, corrective audits, starter loans.",
       "rationale": "Avoids all interaction penalties, unlocks INT3b (+5 Group Fairness), and keeps every ethical indicator at or above 50 (50–80/100) while maintaining workable Lender Viability (43/100).",
@@ -91,6 +92,7 @@ window.SITE_CONTENT = {
     {
       "id": "preset-a",
       "code": "Preset A",
+      "chipLabel": "A · Predatory",
       "name": "Fast & Opaque (Predatory)",
       "shortSummary": "Full footprint scraping, black-box NN, zero oversight/audits, aggressive collection.",
       "rationale": "Pushes Thin-File Access to 70/100, but triggers four compounding penalties at once (INT3a, INT4, INT5, INT6)—flooring Transparency and Privacy at 0/100 and clawing back -15 Viability (68 vs. 78 under standard pricing) via debt-shaming sanctions.",
@@ -108,6 +110,7 @@ window.SITE_CONTENT = {
     {
       "id": "preset-a-alt",
       "code": "Preset A-Alt",
+      "chipLabel": "A-Alt · Opaque",
       "name": "Fast & Opaque (Standard Pricing)",
       "shortSummary": "Unchecked digital-footprint black box with standard risk-based pricing.",
       "rationale": "Reaches peak Lender Viability (78/100) by avoiding INT5 predatory-collection sanctions, yet still collapses Transparency (0), Privacy (0), Data Security (10), and Computing Sustainability (10).",
@@ -125,6 +128,7 @@ window.SITE_CONTENT = {
     {
       "id": "preset-c",
       "code": "Preset C",
+      "chipLabel": "C · Bureau Rights",
       "name": "Rights-First (Bureau Only)",
       "shortSummary": "Bureau-only records, transparent scorecard, full appeals, strict privacy-by-design.",
       "rationale": "Achieves peak Transparency (95/100 via INT1b), Data Security (70), and Computing Sustainability (75), but restricts Thin-File Access (55) and drops Lender Viability to 19/100.",
@@ -142,6 +146,7 @@ window.SITE_CONTENT = {
     {
       "id": "preset-c-alt",
       "code": "Preset C-Alt",
+      "chipLabel": "C-Alt · Cash-Flow",
       "name": "Rights-First (Cash-Flow)",
       "shortSummary": "Consented cash-flow + transparent scorecard + full appeals + renewable hosting.",
       "rationale": "Unlocks both positive synergies (INT1b +5 Transparency and INT3b +5 Fairness)—lifting Access to 80, Fairness to 80, Transparency to 95, and Computing Sustainability to 75—at a steep Lender Viability cost (24/100).",
@@ -159,6 +164,7 @@ window.SITE_CONTENT = {
     {
       "id": "preset-d",
       "code": "Preset D",
+      "chipLabel": "D · Governed",
       "name": "Data-Hungry but Governed",
       "shortSummary": "Broad digital footprint paired with corrective audits, targeted review, and privacy-by-design.",
       "rationale": "Maximizes Thin-File Access (85/100) while using privacy-by-design security (V6.c) and corrective audits (V4.c, triggering INT3b) to avoid breach/bias traps, keeping Security at 60 and Viability at 45 while Privacy holds at 50.",
@@ -189,6 +195,7 @@ window.SITE_CONTENT = {
       "id": "v1",
       "code": "V1",
       "name": "Data Sources",
+      "shortTension": "Inclusion vs. Privacy",
       "tableHeading": "V1. Data Sources (Data Used to Score Applicants)\n\nV1.a: Credit-bureau history only (Traditional)\nV1.b: Bureau + consented cash-flow data (e-wallet, bank, utility bills)\nV1.c: Bureau + broad digital footprint (device, app, phone metadata, contact list)",
       "summary": "Controls what data the AI model uses to score loan applicants.",
       "optionsText": "• Bureau Only — Uses only formal credit bureau records (e.g., CIC). Excludes borrowers without credit history.\n• Bureau + Consent Cash-Flow — Adds rent, utility, bank, and e-wallet transaction data with explicit applicant consent.\n• Full Digital Footprint — Scrapes social media, device metadata, app logs, and contact lists without restriction.",
@@ -216,6 +223,8 @@ window.SITE_CONTENT = {
       "options": [
         {
           "id": "V1.a",
+          "letter": "a",
+          "switchLabel": "Bureau",
           "shortLabel": "Bureau Only",
           "title": "Bureau Only",
           "optionSummary": "Uses only formal credit bureau records (e.g., CIC). Excludes borrowers without credit history.",
@@ -235,6 +244,8 @@ window.SITE_CONTENT = {
         },
         {
           "id": "V1.b",
+          "letter": "b",
+          "switchLabel": "Cash-Flow",
           "shortLabel": "Bureau + Consent Cash-Flow",
           "title": "Bureau + Consent Cash-Flow",
           "optionSummary": "Adds rent, utility, bank, and e-wallet transaction data with explicit applicant consent.",
@@ -254,6 +265,8 @@ window.SITE_CONTENT = {
         },
         {
           "id": "V1.c",
+          "letter": "c",
+          "switchLabel": "Footprint",
           "shortLabel": "Full Digital Footprint",
           "title": "Full Digital Footprint",
           "optionSummary": "Scrapes social media, device metadata, app logs, and contact lists without restriction.",
@@ -277,6 +290,7 @@ window.SITE_CONTENT = {
       "id": "v2",
       "code": "V2",
       "name": "Model Architecture",
+      "shortTension": "Explainability vs. Power",
       "tableHeading": "V2. Model Architecture (Model Type)\n\nV2.a: Transparent scorecard\nV2.b: Gradient-boosted trees + post-hoc explanations (SHAP/counterfactuals)\nV2.c: Deep neural network (black box)",
       "summary": "Controls the complexity and interpretability of the AI model evaluating loan applications.",
       "optionsText": "• Transparent Scorecard — Uses simple, readable weights so every factor in a credit decision can be directly traced.\n• Gradient-Boosted Trees + Post-Hoc Explanations — Captures non-linear patterns for higher accuracy and appends approximate explanations (SHAP/counterfactuals).\n• Deep Neural Network (Black Box) — Maximizes predictive flexibility at the cost of opacity, wider subgroup disparities, and higher compute energy.",
@@ -300,6 +314,8 @@ window.SITE_CONTENT = {
       "options": [
         {
           "id": "V2.a",
+          "letter": "a",
+          "switchLabel": "Scorecard",
           "shortLabel": "Transparent Scorecard",
           "title": "Transparent Scorecard",
           "optionSummary": "Uses simple, readable weights so every factor in a credit decision can be directly traced.",
@@ -319,6 +335,8 @@ window.SITE_CONTENT = {
         },
         {
           "id": "V2.b",
+          "letter": "b",
+          "switchLabel": "Trees+SHAP",
           "shortLabel": "Boosted Trees + SHAP",
           "title": "Gradient-Boosted Trees + Post-Hoc Explanations",
           "optionSummary": "Captures non-linear patterns for higher accuracy and appends approximate explanations (SHAP/counterfactuals).",
@@ -338,6 +356,8 @@ window.SITE_CONTENT = {
         },
         {
           "id": "V2.c",
+          "letter": "c",
+          "switchLabel": "Deep NN",
           "shortLabel": "Deep Neural Network",
           "title": "Deep Neural Network (Black Box)",
           "optionSummary": "Maximizes predictive flexibility at the cost of opacity, wider subgroup disparities, and higher compute energy.",
@@ -361,6 +381,7 @@ window.SITE_CONTENT = {
       "id": "v3",
       "code": "V3",
       "name": "Human Oversight & Appeals",
+      "shortTension": "Automation vs. Due Process",
       "tableHeading": "V3. Human Oversight & Appeals (Human Review)\n\nV3.a: None, fully automated\nV3.b: Review borderline and thin-file declines\nV3.c: Review every decline, with an appeal channel",
       "summary": "Controls how much meaningful human review and dispute redress is built into automated credit decisions.",
       "optionsText": "• None (Fully Automated) — AI approves or denies applications automatically with no human intervention.\n• Review Borderline & Thin-File Declines — Human officers re-evaluate close calls and thin-file rejections to catch strengths missing from bureau records.\n• Review Every Decline + Appeal Channel — Mandatory human review for every rejection paired with a formal borrower dispute process.",
@@ -383,6 +404,8 @@ window.SITE_CONTENT = {
       "options": [
         {
           "id": "V3.a",
+          "letter": "a",
+          "switchLabel": "Auto-Only",
           "shortLabel": "None (Auto-Only)",
           "title": "None (Fully Automated)",
           "optionSummary": "AI approves or denies applications automatically with no human intervention.",
@@ -402,6 +425,8 @@ window.SITE_CONTENT = {
         },
         {
           "id": "V3.b",
+          "letter": "b",
+          "switchLabel": "Borderline",
           "shortLabel": "Borderline & Thin-File",
           "title": "Review Borderline & Thin-File Declines",
           "optionSummary": "Human officers re-evaluate close calls and thin-file rejections to catch strengths missing from bureau records.",
@@ -421,6 +446,8 @@ window.SITE_CONTENT = {
         },
         {
           "id": "V3.c",
+          "letter": "c",
+          "switchLabel": "All+Appeal",
           "shortLabel": "Every Decline + Appeal",
           "title": "Review Every Decline + Appeal Channel",
           "optionSummary": "Mandatory human review for every rejection paired with a formal borrower dispute process.",
@@ -444,6 +471,7 @@ window.SITE_CONTENT = {
       "id": "v4",
       "code": "V4",
       "name": "Fairness Auditing",
+      "shortTension": "Parity vs. Audit Cost",
       "tableHeading": "V4. Fairness Auditing\n\nV4.a: No audit, single cut-off\nV4.b: Periodic subgroup audit\nV4.c: Audit with corrective action (data fixes, threshold changes, retraining)",
       "summary": "Controls whether the lender monitors and corrects demographic and thin-file disparities in approval outcomes.",
       "optionsText": "• No Audit (Single Cut-Off) — Applies one uniform approval threshold without testing for subgroup bias.\n• Periodic Subgroup Audit — Regularly measures approval and accuracy gaps across groups (age, sex, income, thin vs. thick file) without modifying the model.\n• Audit + Corrective Action — Pairs ongoing bias audits with data fixes, threshold changes, and retraining to narrow disparities.",
@@ -468,6 +496,8 @@ window.SITE_CONTENT = {
       "options": [
         {
           "id": "V4.a",
+          "letter": "a",
+          "switchLabel": "No Audit",
           "shortLabel": "No Audit",
           "title": "No Audit (Single Cut-Off)",
           "optionSummary": "Applies one uniform approval threshold without testing for subgroup bias.",
@@ -487,6 +517,8 @@ window.SITE_CONTENT = {
         },
         {
           "id": "V4.b",
+          "letter": "b",
+          "switchLabel": "Periodic",
           "shortLabel": "Periodic Subgroup Audit",
           "title": "Periodic Subgroup Audit",
           "optionSummary": "Regularly measures approval and accuracy gaps across groups (age, sex, income, thin vs. thick file) without modifying the model.",
@@ -506,6 +538,8 @@ window.SITE_CONTENT = {
         },
         {
           "id": "V4.c",
+          "letter": "c",
+          "switchLabel": "Corrective",
           "shortLabel": "Audit + Corrective Action",
           "title": "Audit + Corrective Action",
           "optionSummary": "Pairs ongoing bias audits with data fixes, threshold changes, and retraining to narrow disparities.",
@@ -529,6 +563,7 @@ window.SITE_CONTENT = {
       "id": "v5",
       "code": "V5",
       "name": "Explanation to Applicants",
+      "shortTension": "IP Secrecy vs. Contestability",
       "tableHeading": "V5. Explanation to Applicants\n\nV5.a: Decision only (approve/deny)\nV5.b: Generic reason codes\nV5.c: Specific principal reasons plus how to contest and improve",
       "summary": "Controls how much clear, actionable information applicants receive about why they were approved or denied.",
       "optionsText": "• Decision Only — Issues only an approve or deny outcome with no stated reasons.\n• Generic Reason Codes — Provides broad, standardized denial categories without applicant-specific details.\n• Specific Principal Reasons + How to Contest — Lists the main factors behind the decision along with clear steps to dispute errors or improve credit standing.",
@@ -551,6 +586,8 @@ window.SITE_CONTENT = {
       "options": [
         {
           "id": "V5.a",
+          "letter": "a",
+          "switchLabel": "Score Only",
           "shortLabel": "Decision Only",
           "title": "Decision Only",
           "optionSummary": "Issues only an approve or deny outcome with no stated reasons.",
@@ -570,6 +607,8 @@ window.SITE_CONTENT = {
         },
         {
           "id": "V5.b",
+          "letter": "b",
+          "switchLabel": "Generic",
           "shortLabel": "Generic Reason Codes",
           "title": "Generic Reason Codes",
           "optionSummary": "Provides broad, standardized denial categories without applicant-specific details.",
@@ -589,6 +628,8 @@ window.SITE_CONTENT = {
         },
         {
           "id": "V5.c",
+          "letter": "c",
+          "switchLabel": "Specific",
           "shortLabel": "Specific Reasons + Contest",
           "title": "Specific Principal Reasons + How to Contest",
           "optionSummary": "Lists the main factors behind the decision along with clear steps to dispute errors or improve credit standing.",
@@ -612,6 +653,7 @@ window.SITE_CONTENT = {
       "id": "v6",
       "code": "V6",
       "name": "Data Governance",
+      "shortTension": "Retention vs. Breach Defense",
       "tableHeading": "V6. Data Governance (Privacy & Security Practice)\n\nV6.a: Broad collection, indefinite retention, baseline security\nV6.b: Minimization, purpose limits, retention schedule\nV6.c: V6.b + privacy-by-design security (encryption, access control, PIA, breach drills)",
       "summary": "Controls how applicant personal data is limited, retained, and protected across its lifecycle.",
       "optionsText": "• Broad Collection & Indefinite Retention — Keeps expansive applicant data indefinitely under minimal baseline security controls.\n• Minimization, Purpose Limits & Retention Schedule — Collects only necessary data for stated purposes and deletes records on a fixed schedule.\n• Privacy-by-Design Security — Adds encryption, strict access segmentation, privacy impact assessments (PIAs), and breach drills on top of minimization.",
@@ -631,6 +673,8 @@ window.SITE_CONTENT = {
       "options": [
         {
           "id": "V6.a",
+          "letter": "a",
+          "switchLabel": "Indefinite",
           "shortLabel": "Broad / Indefinite",
           "title": "Broad Collection & Indefinite Retention",
           "optionSummary": "Keeps expansive applicant data indefinitely under minimal baseline security controls.",
@@ -650,6 +694,8 @@ window.SITE_CONTENT = {
         },
         {
           "id": "V6.b",
+          "letter": "b",
+          "switchLabel": "Scheduled",
           "shortLabel": "Minimization + Schedule",
           "title": "Minimization, Purpose Limits & Retention Schedule",
           "optionSummary": "Collects only necessary data for stated purposes and deletes records on a fixed schedule.",
@@ -669,6 +715,8 @@ window.SITE_CONTENT = {
         },
         {
           "id": "V6.c",
+          "letter": "c",
+          "switchLabel": "Priv-Design",
           "shortLabel": "Privacy-by-Design Security",
           "title": "Privacy-by-Design Security",
           "optionSummary": "Adds encryption, strict access segmentation, privacy impact assessments (PIAs), and breach drills on top of minimization.",
@@ -691,7 +739,8 @@ window.SITE_CONTENT = {
     {
       "id": "v7",
       "code": "V7",
-      "name": "Cloud Infrastructure, Retraining & Hosting",
+      "name": "Cloud & Retraining",
+      "shortTension": "Model Freshness vs. Carbon",
       "tableHeading": "V7. Cloud Infrastructure, Retraining & Hosting\n\nV7.a: Continuous retraining on dedicated GPU cluster (Standard grid)\nV7.b: Quarterly retraining on shared cloud (Neutral reference)\nV7.c: Annual retraining with efficient model & renewable/energy-efficient hosting",
       "summary": "Controls how frequently the AI model is retrained and the energy intensity of its hosting infrastructure.",
       "optionsText": "• Continuous Retraining (Dedicated GPUs) — Constantly retrains on dedicated standard-grid GPU clusters for maximum model freshness.\n• Quarterly Retraining (Shared Cloud) — Retrains every quarter on shared cloud infrastructure as a balanced reference baseline.\n• Annual Retraining (Efficient / Renewable Hosting) — Retrains annually using efficient models on renewable or energy-efficient cloud infrastructure.",
@@ -711,6 +760,8 @@ window.SITE_CONTENT = {
       "options": [
         {
           "id": "V7.a",
+          "letter": "a",
+          "switchLabel": "Cont. GPU",
           "shortLabel": "Continuous GPU Cluster",
           "title": "Continuous Retraining (Dedicated GPUs)",
           "optionSummary": "Constantly retrains on dedicated standard-grid GPU clusters for maximum model freshness.",
@@ -730,6 +781,8 @@ window.SITE_CONTENT = {
         },
         {
           "id": "V7.b",
+          "letter": "b",
+          "switchLabel": "Quarterly",
           "shortLabel": "Quarterly Shared Cloud",
           "title": "Quarterly Retraining (Shared Cloud)",
           "optionSummary": "Retrains every quarter on shared cloud infrastructure as a balanced reference baseline.",
@@ -749,6 +802,8 @@ window.SITE_CONTENT = {
         },
         {
           "id": "V7.c",
+          "letter": "c",
+          "switchLabel": "Green Annual",
           "shortLabel": "Annual Renewable / Efficient",
           "title": "Annual Retraining (Efficient / Renewable Hosting)",
           "optionSummary": "Retrains annually using efficient models on renewable or energy-efficient cloud infrastructure.",
@@ -772,6 +827,7 @@ window.SITE_CONTENT = {
       "id": "v8",
       "code": "V8",
       "name": "Loan Terms & Collections",
+      "shortTension": "Short-Run Yield vs. Wellbeing",
       "tableHeading": "V8. Loan Terms & Collections (For First-Time Borrowers)\n\nV8.a: Risk-based pricing, standard limits\nV8.b: Small starter loans, affordability check, step-up limits, fair collection\nV8.c: High limits and rates, aggressive automated collection",
       "summary": "Controls loan limits, interest pricing, affordability checks, and debt collection practices for first-time borrowers.",
       "optionsText": "• Risk-Based Pricing (Standard Limits) — Sets interest rates to match assessed risk using standard loan sizes.\n• Starter Loans + Affordability Check — Offers small, step-up starter loans vetted by debt-to-income affordability checks with humane collection.\n• High Limits, High Rates & Aggressive Collection — Pushes large, high-rate loans backed by aggressive, automated collection tactics.",
@@ -793,6 +849,8 @@ window.SITE_CONTENT = {
       "options": [
         {
           "id": "V8.a",
+          "letter": "a",
+          "switchLabel": "Standard",
           "shortLabel": "Risk-Based Standard",
           "title": "Risk-Based Pricing (Standard Limits)",
           "optionSummary": "Sets interest rates to match assessed risk using standard loan sizes.",
@@ -812,6 +870,8 @@ window.SITE_CONTENT = {
         },
         {
           "id": "V8.b",
+          "letter": "b",
+          "switchLabel": "Starter+DTI",
           "shortLabel": "Starter Loans + DTI Check",
           "title": "Starter Loans + Affordability Check",
           "optionSummary": "Offers small, step-up starter loans vetted by debt-to-income affordability checks with humane collection.",
@@ -831,6 +891,8 @@ window.SITE_CONTENT = {
         },
         {
           "id": "V8.c",
+          "letter": "c",
+          "switchLabel": "Aggressive",
           "shortLabel": "High Rates + Aggressive",
           "title": "High Limits, High Rates & Aggressive Collection",
           "optionSummary": "Pushes large, high-rate loans backed by aggressive, automated collection tactics.",
@@ -858,7 +920,7 @@ window.SITE_CONTENT = {
       "name": "Thin-File Access",
       "shortLabel": "Access",
       "radarLabel": "ACCESS",
-      "subtitle": "Financial Inclusion",
+      "subtitle": "Inclusion",
       "pillarTag": "Core Pillar · Equity & Social Justice",
       "color": "#1f6357",
       "baseline": 50,
@@ -870,7 +932,7 @@ window.SITE_CONTENT = {
       "name": "Group Fairness",
       "shortLabel": "Fairness",
       "radarLabel": "FAIR",
-      "subtitle": "Non-Discrimination",
+      "subtitle": "Parity",
       "pillarTag": "Core Pillar · Equity & Social Justice",
       "color": "#2b6332",
       "baseline": 50,
@@ -882,7 +944,7 @@ window.SITE_CONTENT = {
       "name": "Transparency",
       "shortLabel": "Transparency",
       "radarLabel": "TRANSP",
-      "subtitle": "Explainability & Redress",
+      "subtitle": "Explainability",
       "pillarTag": "Core Pillar · Technology Governance",
       "color": "#234e70",
       "baseline": 50,
@@ -894,7 +956,7 @@ window.SITE_CONTENT = {
       "name": "Privacy",
       "shortLabel": "Privacy",
       "radarLabel": "PRIVACY",
-      "subtitle": "Consent & Minimization",
+      "subtitle": "Minimization",
       "pillarTag": "Applied Domain · Privacy, Data & Digital Rights",
       "color": "#7a4928",
       "baseline": 50,
@@ -906,7 +968,7 @@ window.SITE_CONTENT = {
       "name": "Data Security",
       "shortLabel": "Security",
       "radarLabel": "SECUR",
-      "subtitle": "Breach Resilience",
+      "subtitle": "Cyber Defense",
       "pillarTag": "Applied Domain · Cybersecurity",
       "color": "#3d5a80",
       "baseline": 50,
@@ -918,7 +980,7 @@ window.SITE_CONTENT = {
       "name": "Borrower Wellbeing",
       "shortLabel": "Wellbeing",
       "radarLabel": "WELLB",
-      "subtitle": "Financial Welfare",
+      "subtitle": "Safe Terms",
       "pillarTag": "Applied Domain · Ethical Frameworks & Consumer Protection",
       "color": "#8a560c",
       "baseline": 50,
@@ -930,7 +992,7 @@ window.SITE_CONTENT = {
       "name": "Computing Sustainability",
       "shortLabel": "Computing",
       "radarLabel": "COMPUTE",
-      "subtitle": "Energy & Carbon Footprint",
+      "subtitle": "Eco-Footprint",
       "pillarTag": "Core Pillar · Computing & Sustainability",
       "color": "#3a6b35",
       "baseline": 50,
@@ -942,7 +1004,7 @@ window.SITE_CONTENT = {
       "name": "Lender Viability",
       "shortLabel": "Viability",
       "radarLabel": "VIABIL",
-      "subtitle": "Operational Sustainability",
+      "subtitle": "Operations",
       "pillarTag": "Core Pillar · Responsible Innovation",
       "color": "#9e3a26",
       "baseline": 50,
@@ -1245,7 +1307,7 @@ window.SITE_CONTENT = {
       "code": "INT6",
       "familyCode": "INT6",
       "name": "Compounding Compute Carbon",
-      "pairLabel": "V2 Model Architecture × V7 Cloud Infrastructure, Retraining & Hosting",
+      "pairLabel": "V2 Model Architecture × V7 Cloud & Retraining",
       "conditions": [
         {
           "variableId": "v2",
@@ -1280,6 +1342,9 @@ window.SITE_CONTENT = {
   ],
   "interactionFamilies": [
     {
+      "code": "INT1",
+      "shortTitle": "Model × Explanations (V2 × V5)",
+      "deltaBadge": "-10 / +5 Transparency",
       "tableHeading": "INT1. Model Architecture × Explanation (V2 × V5)\n\nINT1a: V2.c (Deep NN) + V5.c (Detailed reasons)\nINT1b: V2.a (Scorecard) + V5.c (Detailed reasons)",
       "summary": "Controls whether detailed denial reasons faithfully match the model's actual decision logic.",
       "triggerConditions": "• INT1a (Deep NN + Detailed Reasons) — Adds -10 Transparency penalty for unfaithful post-hoc reasons.\n• INT1b (Scorecard + Detailed Reasons) — Adds +5 Transparency bonus for directly traceable reasons.",
@@ -1298,6 +1363,9 @@ window.SITE_CONTENT = {
       ]
     },
     {
+      "code": "INT2",
+      "shortTitle": "Model × Human Review (V2 × V3)",
+      "deltaBadge": "-10 Transparency",
       "tableHeading": "INT2. Model Architecture × Human Review (V2 × V3)\n\nCondition: V2.c (Deep NN) + (V3.b or V3.c Human review)",
       "summary": "Captures how black-box model opacity undermines meaningful human oversight.",
       "triggerConditions": "• INT2 (Deep NN + Any Human Review) — Adds -10 Transparency penalty due to automation bias.",
@@ -1315,6 +1383,9 @@ window.SITE_CONTENT = {
       ]
     },
     {
+      "code": "INT3",
+      "shortTitle": "Data × Fairness Audits (V1 × V4)",
+      "deltaBadge": "-10 / +5 Fairness",
       "tableHeading": "INT3. Data Sources × Fairness Auditing (V1 × V4)\n\nINT3a: V1.c (Broad digital footprint) + V4.a (No audit)\nINT3b: (V1.b or V1.c) + V4.c (Corrective audit)",
       "summary": "Captures how bias auditing determines whether alternative data narrows or worsens group disparities.",
       "triggerConditions": "• INT3a (Full Footprint + No Audit) — Adds -10 Fairness penalty as proxy variables run unchecked.\n• INT3b (Cash-Flow or Footprint + Corrective Audit) — Adds +5 Fairness bonus by closing thin-file precision gaps.",
@@ -1334,6 +1405,9 @@ window.SITE_CONTENT = {
       ]
     },
     {
+      "code": "INT4",
+      "shortTitle": "Data × Governance (V1 × V6)",
+      "deltaBadge": "-10 Priv · -10 Sec",
       "tableHeading": "INT4. Data Sources × Data Governance (V1 × V6)\n\nCondition: V1.c (Broad digital footprint) + V6.a (Indefinite retention / weak security)",
       "summary": "Captures compounded breach and compliance harm when broad personal data is poorly governed.",
       "triggerConditions": "• INT4 (Full Footprint + Indefinite Retention / Baseline Security) — Adds -10 Privacy and -10 Security penalties.",
@@ -1351,6 +1425,9 @@ window.SITE_CONTENT = {
       ]
     },
     {
+      "code": "INT5",
+      "shortTitle": "Data × Collections (V1 × V8)",
+      "deltaBadge": "-10 Priv · -15 Well · -15 Viab",
       "tableHeading": "INT5. Data Sources × Loan Terms & Collections (V1 × V8)\n\nCondition: V1.c (Contact-list/digital footprint) + V8.c (Aggressive collection)",
       "summary": "Captures predatory debt-shaming harm when scraped contact lists fuel aggressive collection.",
       "triggerConditions": "• INT5 (Full Footprint + Aggressive Collection) — Adds -10 Privacy, -15 Wellbeing, and -15 Viability penalties.",
@@ -1368,6 +1445,9 @@ window.SITE_CONTENT = {
       ]
     },
     {
+      "code": "INT6",
+      "shortTitle": "Model × Cloud Retraining (V2 × V7)",
+      "deltaBadge": "-15 Computing",
       "tableHeading": "INT6. Model Architecture × Retraining & Hosting (V2 × V7)\n\nCondition: V2.c (Deep NN) + V7.a (Continuous GPU retraining)",
       "summary": "Captures compounding energy and carbon costs from continuously retraining heavy deep-learning models.",
       "triggerConditions": "• INT6 (Deep NN + Continuous GPU Retraining) — Adds -15 Computing Sustainability penalty.",
@@ -1386,12 +1466,29 @@ window.SITE_CONTENT = {
     }
   ],
   "modelAndEthics": {
-    "sectionEyebrow": "MODEL TRANSPARENCY, ETHICAL REASONING & REFERENCES",
-    "title": "Rule-Based Scoring Matrix, Grounding & Consolidated References",
-    "hypotheticalBanner": "ILLUSTRATIVE MODEL DISCLAIMER: All score effects are hypothetical/illustrative trade-off weights grounded in directional legal and empirical evidence, not real-world statistical predictions or production underwriting scores.",
+    "sectionEyebrow": "MODEL TRANSPARENCY & ETHICS CODEX",
+    "title": "Rule-Based Scoring & Policy Trade-Offs",
+    "hypotheticalBanner": "Illustrative model notice: Score deltas are directional trade-off weights grounded in 28 legal and empirical sources—not production underwriting predictions.",
     "howScoringWorks": "Every indicator starts at a neutral baseline of 50/100. Selecting an option on each of the 8 policy variables (V1–V8) adds or subtracts evidence-tiered points, evaluates 6 pairwise interaction families (INT1–INT6, 8 branches), and clamps each final score between 0 and 100.",
     "formulaText": "Score(i) = clamp( 50 Baseline + Σ Direct Weights (V1–V8) + Σ Interaction Rules (INT1–INT6), 0, 100 )",
     "weightSettingExplanation": "Evidence Tiers: Tier A (Direct binding law or empirical credit finding): ±15 to ±20 pts · Tier B (Related empirical finding or regulatory guidance): ±5 to ±10 pts · Tier C (Stylized operational/cost modelling assumption): ±1 to ±5 pts. A 10,000-run sensitivity check varying Tier C weights by ±50% confirmed core trade-off rankings held in 93.5%–100% of runs.",
+    "coreTradeOffs": [
+      {
+        "title": "Inclusion vs. Privacy",
+        "summary": "Alternative cash-flow and digital data unlock thin-file credit, but widen surveillance and breach exposure.",
+        "detail": "V1.b/V1.c boost Thin-File Access (+10 to +15), yet V1.c drops Privacy (-20) and Security (-10) and risks INT4 (-10 Privacy/-10 Security) or INT5 debt-shaming sanctions."
+      },
+      {
+        "title": "Explainability vs. Accuracy",
+        "summary": "Complex neural networks raise predictive lift, but break faithful denial reasons and human review.",
+        "detail": "V2.c boosts Lender Viability (+15) but drops Transparency (-20) and triggers INT1a (-10 unfaithful post-hoc reasons) and INT2 (-10 automation bias)."
+      },
+      {
+        "title": "Speed vs. Dignity & Carbon",
+        "summary": "Instant automated high-rate lending maximizes short-run margin at the expense of borrower welfare and energy.",
+        "detail": "Human appeals (V3.c), DTI starter loans (V8.b), and green annual hosting (V7.c) protect borrowers and cut GPU carbon (avoiding INT6 -15 Computing) while lowering immediate lender margin."
+      }
+    ],
     "courseConcepts": [
       {
         "category": "Central Course Pillar 1",

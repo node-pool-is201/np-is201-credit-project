@@ -258,7 +258,7 @@ code {
 .main-container {
   max-width: 1220px;
   margin: 0 auto;
-  padding: 2.25rem 1.5rem 3.5rem;
+  padding: 1.65rem 1.5rem 3rem;
 }
 
 .tab-panel {
@@ -1856,67 +1856,178 @@ body.full-page-mode .section-next-bar {
 }
 
 /* ============================================================================
-   V6 EXTENSIONS: MERGED OVERVIEW, MULTIPLE-CHOICE LEVERS, & MODEL SHEET TABLES
+   V6 RETRO GAME EXTENSIONS: BALANCED OVERVIEW, SWITCH BANKS & RULE CODEX
+   Zero prose-wall tables, zero side-tab slop borders, crisp tactile mechanics.
    ============================================================================ */
+
+.disc-glyph::before {
+  content: "[+] ";
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+details[open] > summary .disc-glyph::before {
+  content: "[-] ";
+}
+
+/* 1. Overview Balanced Split (Fits cleanly on one screen) */
 .overview-split-grid {
-  grid-template-columns: 0.92fr 1.18fr;
-  align-items: start;
-  gap: 2.15rem;
-  min-height: auto;
-  padding-top: 0.5rem;
+  grid-template-columns: 0.96fr 1.08fr;
+  align-items: center;
+  gap: 2.25rem;
+  min-height: 60vh;
 }
 
 .overview-scenario-col {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.9rem;
 }
 
 .overview-briefing-card {
   margin-bottom: 0;
-  padding: 1.2rem 1.35rem;
+  padding: 1.1rem 1.25rem;
 }
 
 .overview-scenario-title {
-  font-size: clamp(1.3rem, 2.1vw, 1.68rem);
-  margin-bottom: 0.55rem;
+  font-size: clamp(1.22rem, 1.85vw, 1.5rem);
+  line-height: 1.18;
+  margin-bottom: 0.45rem;
 }
 
 .overview-lead {
-  font-size: 0.94rem;
-  margin-bottom: 0.65rem;
+  font-size: 0.9rem;
+  line-height: 1.48;
+  color: var(--ink-secondary);
+  margin: 0;
+}
+
+.briefing-more {
+  margin-top: 0.65rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--rule-mid);
+}
+
+.briefing-more-body {
+  margin-top: 0.55rem;
 }
 
 .overview-extended {
-  font-size: 0.87rem;
-  margin-bottom: 0;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+  margin: 0 0 0.65rem;
+}
+
+.pipeline-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.45rem;
+}
+
+.pipeline-mini-step {
+  background: var(--bg-canvas);
+  border: 1px solid var(--rule-mid);
+  padding: 0.45rem 0.6rem;
+  font-size: 0.76rem;
+  line-height: 1.38;
+  color: var(--ink-secondary);
+}
+
+.pipeline-mini-step strong {
+  color: var(--ink);
 }
 
 .overview-scenario-col .stakeholders-grid {
   margin-bottom: 0;
+  gap: 0.85rem;
 }
 
-.stakeholder-meta-box.always-open {
-  margin-top: 0.2rem;
+.overview-scenario-col .stakeholder-card {
+  padding: 0.95rem 1.05rem;
 }
 
-.overview-pipeline-drawer {
-  margin-top: 1.75rem;
+.overview-scenario-col .stakeholder-name {
+  font-size: 1rem;
 }
 
-/* Multiple-Choice Policy Levers (V1–V8) */
-.var-desc.always-visible {
-  font-size: 0.82rem;
-  color: var(--ink-secondary);
-  margin: 0.25rem 0 0.6rem;
+.overview-scenario-col .stakeholder-desc {
+  font-size: 0.83rem;
   line-height: 1.42;
+  margin: 0 0 0.35rem;
 }
 
-.mc-options-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-bottom: 0.5rem;
+.meta-stamp {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 0.04rem 0.32rem;
+  margin-right: 0.3rem;
+  border: 1px solid currentColor;
+}
+
+.stamp-goal {
+  background: var(--signal-moss-tint);
+  color: var(--signal-moss);
+}
+
+.stamp-risk {
+  background: var(--signal-brick-tint);
+  color: var(--signal-brick);
+}
+
+/* 2. Simulator Compact Preset Bar & 3-Way Hardware Switch Banks */
+.preset-card-btn {
+  padding: 0.38rem 0.68rem;
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
+.col-header-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.micro-link-btn {
+  background: var(--bg-sheet);
+  border: 1px solid var(--rule-heavy);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.08rem 0.42rem;
+  cursor: pointer;
+}
+
+.micro-link-btn:hover {
+  background: var(--ink);
+  color: var(--bg-highlight);
+}
+
+.variable-card {
+  padding: 0.6rem 0.85rem;
+}
+
+.var-top-row {
+  margin-bottom: 0.36rem;
+}
+
+.var-name {
+  font-size: 0.88rem;
+}
+
+.var-num-readout {
+  font-size: 0.82rem;
+  padding: 0.08rem 0.42rem;
+  min-width: 2.5rem;
+}
+
+.mc-switch-bank {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.3rem;
 }
 
 .mc-opt-btn {
@@ -1924,12 +2035,15 @@ body.full-page-mode .section-next-bar {
   border: 1.5px solid var(--rule-heavy);
   color: var(--ink);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
-  padding: 0.28rem 0.55rem;
+  padding: 0.28rem 0.4rem;
   cursor: pointer;
-  text-align: left;
-  transition: background 0.08s linear, color 0.08s linear;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.06s linear, color 0.06s linear;
 }
 
 .mc-opt-btn:hover {
@@ -1943,8 +2057,8 @@ body.full-page-mode .section-next-bar {
 }
 
 .mc-opt-code {
-  opacity: 0.78;
-  font-weight: 700;
+  opacity: 0.72;
+  margin-right: 0.14rem;
 }
 
 .mc-opt-btn.selected .mc-opt-code {
@@ -1952,131 +2066,512 @@ body.full-page-mode .section-next-bar {
   color: #ffffff;
 }
 
-.var-option-explanation {
+.var-drawer {
   margin-top: 0.5rem;
-  padding: 0.5rem 0.65rem;
+  padding-top: 0.48rem;
+  border-top: 1px dashed var(--rule-mid);
+}
+
+.var-desc {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  margin: 0 0 0.35rem;
+}
+
+.var-option-explanation {
+  margin: 0 0 0.45rem;
+  padding: 0.42rem 0.55rem;
   background: var(--bg-canvas);
-  border-left: 3px solid var(--rule-heavy);
-  font-size: 0.8rem;
-  line-height: 1.42;
+  border: 1px solid var(--rule-mid);
+  font-size: 0.77rem;
+  line-height: 1.4;
   color: var(--ink-secondary);
 }
 
 .var-option-explanation strong {
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   color: var(--ink);
 }
 
-/* Outcome Meter Code Tag & Description */
+.impact-neutral {
+  background: var(--bg-canvas);
+  color: var(--ink-muted);
+  border-color: var(--rule-mid);
+}
+
+/* Compact 8 Outcome Meters */
+.indicator-card {
+  padding: 0.56rem 0.9rem;
+}
+
+.ind-header {
+  margin-bottom: 0.28rem;
+}
+
+.ind-title {
+  font-size: 0.88rem;
+}
+
 .ind-code-tag {
   font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  margin-right: 0.12rem;
+}
+
+.ind-score-num {
+  font-size: 1.32rem;
+}
+
+.ind-bar-track {
+  height: 12px;
+}
+
+.inspector-pillar {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--bg-highlight);
+}
+
+.int-mini-details {
+  margin-top: 0.22rem;
+}
+
+.int-mini-details summary {
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.int-mini-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.int-mini-details summary:hover {
+  color: var(--ink);
+}
+
+.int-just {
+  margin: 0.32rem 0 0;
+  padding-top: 0.3rem;
+  border-top: 1px dashed var(--rule-mid);
+}
+
+/* 3. Retro Policy Scorecards (Replaces Wide Comparison & Benchmark Tables) */
+.scorecards-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 0.85rem;
+}
+
+.policy-scorecard {
+  background: var(--bg-sheet);
+  border: 2px solid var(--rule-heavy);
+  display: flex;
+  flex-direction: column;
+}
+
+.policy-scorecard.is-current {
+  box-shadow: 3px 3px 0 var(--signal-brick);
+}
+
+.sc-titlebar {
+  background: var(--bg-console);
+  color: var(--ink-on-dark);
+  padding: 0.5rem 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1.5px solid var(--rule-heavy);
+}
+
+.sc-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--bg-highlight);
+  letter-spacing: 0.04em;
+}
+
+.sc-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.sc-body {
+  padding: 0.65rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.sc-chips-row,
+.sc-combos-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.22rem;
+}
+
+.loadout-code-chip {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  background: var(--bg-canvas);
+  border: 1px solid var(--rule-mid);
+  padding: 0.05rem 0.3rem;
+  color: var(--ink);
+}
+
+.sc-meters-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+  padding-top: 0.2rem;
+  border-top: 1px solid var(--rule-light);
+}
+
+.sc-meter-row {
+  display: grid;
+  grid-template-columns: 82px 1fr 26px;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.sc-meter-lbl {
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sc-meter-bar {
+  height: 7px;
+  background: var(--bg-recessed);
+  border: 1px solid var(--rule-heavy);
+}
+
+.sc-meter-fill {
+  height: 100%;
+}
+
+.sc-meter-val {
+  font-weight: 700;
+  text-align: right;
+  color: var(--ink);
+}
+
+.sc-takeaway {
+  margin-top: 0.2rem;
+  padding-top: 0.35rem;
+  border-top: 1px dashed var(--rule-mid);
+}
+
+.sc-takeaway-text {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--ink-secondary);
+  margin: 0.3rem 0 0;
+}
+
+/* 4. Model & Ethics Retro Rule Codex & Source Archive (Zero Tables) */
+.codex-heading-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.65rem 0 0.6rem;
+}
+
+.no-margin {
+  margin: 0;
+}
+
+.codex-id-inline {
+  color: var(--signal-brick);
+  font-weight: 700;
+}
+
+.codex-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.codex-lead-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.codex-lead-text {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.codex-scope-toggle {
+  margin-top: 0.1rem;
+}
+
+.codex-scope-text {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+  margin: 0.35rem 0 0;
+  max-width: 78ch;
+}
+
+.codex-options-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+}
+
+.codex-opt-card {
+  background: var(--bg-canvas);
+  border: 1.5px solid var(--rule-heavy);
+  padding: 0.65rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.codex-opt-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.codex-opt-code {
+  font-size: 0.74rem;
+  padding: 0.06rem 0.38rem;
+  min-width: auto;
+}
+
+.codex-tier-tag {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--ink-muted);
+  background: var(--bg-sheet);
+  border: 1px solid var(--rule-mid);
+  padding: 0.04rem 0.3rem;
+}
+
+.codex-opt-title {
+  font-weight: 700;
+  font-size: 0.84rem;
+  color: var(--ink);
+}
+
+.codex-opt-sub {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--ink-secondary);
+  margin: 0 0 0.15rem;
+  flex: 1;
+}
+
+.codex-branches-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.65rem;
+}
+
+.codex-branch-card {
+  border: 1.5px solid var(--rule-heavy);
+  padding: 0.65rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.codex-branch-card.branch-penalty {
+  background: var(--signal-brick-tint);
+}
+
+.codex-branch-card.branch-bonus {
+  background: var(--signal-moss-tint);
+}
+
+.codex-branch-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+}
+
+.codex-branch-code {
+  font-family: var(--font-mono);
   font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--ink);
+  color: var(--bg-highlight);
+  padding: 0.05rem 0.35rem;
+}
+
+.codex-branch-cond {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.codex-branch-desc {
+  font-size: 0.77rem;
+  line-height: 1.4;
+  color: var(--ink-secondary);
+  margin: 0;
+}
+
+.codex-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.65rem;
+}
+
+.codex-meta-tile {
+  background: var(--bg-sheet);
+  border: 1px solid var(--rule-mid);
+  padding: 0.6rem 0.75rem;
+}
+
+.codex-meta-tile p {
+  font-size: 0.78rem;
+  line-height: 1.42;
+  color: var(--ink-secondary);
+  margin: 0.22rem 0 0;
+}
+
+.codex-sublabel {
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--signal-teal);
+  margin: 0 0 0.4rem;
+}
+
+.codex-sublabel.top-gap {
+  margin-top: 1.1rem;
+}
+
+.codex-sources-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.codex-sources-lbl {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
   color: var(--ink-muted);
   margin-right: 0.15rem;
 }
 
-.ind-desc {
-  font-size: 0.77rem;
-  line-height: 1.38;
-  color: var(--ink-secondary);
-  margin: 0.42rem 0 0;
-}
-
-/* Model & Ethics Full Spreadsheet Tables */
-.model-sheet-wrap {
-  margin-bottom: 1.5rem;
-  box-shadow: 3px 3px 0 var(--rule-mid);
-}
-
-.model-sheet-table {
-  font-size: 0.79rem;
-  min-width: 1080px;
-}
-
-.model-sheet-table th,
-.model-sheet-table td {
-  vertical-align: top;
-  padding: 0.75rem 0.85rem;
-  border-right: 1px solid var(--rule-light);
-}
-
-.model-sheet-table th:last-child,
-.model-sheet-table td:last-child {
-  border-right: none;
-}
-
-.sheet-col-var {
-  min-width: 195px;
-  max-width: 230px;
-}
-
-.sheet-var-heading {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.45;
-  color: var(--ink);
-}
-
-.sheet-tension-tag {
-  margin-top: 0.45rem;
-  display: inline-block;
-  background: var(--bg-highlight);
-  border: 1px solid var(--rule-heavy);
-  padding: 0.1rem 0.38rem;
+.source-stamp {
   font-family: var(--font-mono);
   font-size: 0.66rem;
-  font-weight: 700;
-}
-
-.sheet-col-desc,
-.sheet-col-just,
-.sheet-col-assump {
-  min-width: 200px;
-  max-width: 260px;
-  line-height: 1.45;
-}
-
-.mono-pre {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  line-height: 1.45;
-  min-width: 185px;
-}
-
-.sheet-col-refs {
-  min-width: 215px;
-  max-width: 270px;
-}
-
-.sheet-ref-list {
-  margin: 0;
-  padding-left: 1rem;
-  font-size: 0.74rem;
-  line-height: 1.4;
+  background: var(--bg-canvas);
+  border: 1px solid var(--rule-mid);
+  padding: 0.08rem 0.38rem;
   color: var(--ink-secondary);
 }
 
-.sheet-ref-list li {
-  margin-bottom: 0.28rem;
-}
-
-.grounding-grid {
+.grounding-grid,
+.assumptions-cards-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 0.75rem;
+  gap: 0.7rem;
+}
+
+.assumption-stamps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-bottom: 0.3rem;
 }
 
 .ref-cat-badge {
   display: inline-block;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 600;
+  background: var(--bg-sheet);
+  border: 1px solid var(--rule-mid);
+  padding: 0.06rem 0.38rem;
+  white-space: nowrap;
+}
+
+.ref-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.ref-filter-btn {
+  background: var(--bg-canvas);
+  border: 1.5px solid var(--rule-heavy);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.25rem 0.55rem;
+  cursor: pointer;
+}
+
+.ref-filter-btn:hover {
+  background: var(--bg-recessed);
+}
+
+.ref-filter-btn.active {
+  background: var(--ink);
+  color: var(--bg-highlight);
+}
+
+.ref-archive-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.55rem;
+}
+
+.ref-archive-card {
   background: var(--bg-canvas);
   border: 1px solid var(--rule-mid);
-  padding: 0.08rem 0.4rem;
-  white-space: nowrap;
+  padding: 0.55rem 0.7rem;
+}
+
+.ref-archive-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.28rem;
+}
+
+.ref-num-stamp {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--signal-brick);
+}
+
+.ref-citation-text {
+  font-size: 0.76rem;
+  line-height: 1.42;
+  color: var(--ink-secondary);
+  margin: 0;
 }
 
 /* ============================================================================
@@ -2086,14 +2581,19 @@ body.full-page-mode .section-next-bar {
   .hero-grid,
   .overview-split-grid,
   .simulator-workspace,
-  .grounding-grid {
+  .grounding-grid,
+  .assumptions-cards-grid,
+  .codex-options-grid,
+  .codex-meta-grid,
+  .ref-archive-list {
     grid-template-columns: 1fr;
     min-height: auto;
   }
 
   .tradeoffs-grid,
   .concepts-grid,
-  .pipeline-grid {
+  .pipeline-grid,
+  .pipeline-mini-grid {
     grid-template-columns: 1fr;
   }
 
@@ -2111,7 +2611,8 @@ body.full-page-mode .section-next-bar {
   .stakeholders-grid,
   .console-readout-grid,
   .radar-box,
-  .inspector-breakdown-grid {
+  .inspector-breakdown-grid,
+  .mc-switch-bank {
     grid-template-columns: 1fr;
   }
 

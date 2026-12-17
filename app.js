@@ -3,9 +3,8 @@
  * node_pool — RETRO POLICY SIMULATOR ENGINE (V6 DISCRETE MODEL · IS 201)
  * ============================================================================
  * Driven completely by `window.SITE_CONTENT` in `content.js`.
- * Evaluates 8 discrete multiple-choice policy variables (V1–V8),
- * 8 consequence indicators (I1–I8, baseline = 50, clamped 0–100),
- * and 6 pairwise interaction families (INT1–INT6, spanning 8 rule branches).
+ * Progressive disclosure keeps upfront text minimal and scannable while
+ * preserving 100% of V6 rules, explanations, justifications, and 28 APA sources.
  * ============================================================================
  */
 
@@ -29,7 +28,11 @@
     fullPageMode: false,
     activePresetId: defaultPreset ? defaultPreset.id : null,
     inspectedIndicatorId: null,
+    openVarHelp: {}, // Progressive disclosure per policy lever [?]
     compareMode: "presets",
+    refCategory: "ALL",
+    allDirectOpen: false,
+    allIntOpen: false,
     values: Object.assign({}, defaultPreset ? defaultPreset.values : {}),
     savedSnapshots: loadSavedSnapshots()
   };
@@ -80,10 +83,6 @@
       .replace(/'/g, "&#039;");
   }
 
-  function nl2brEscaped(str) {
-    return escapeHtml(str).replace(/\n/g, "<br />");
-  }
-
   function clamp(val, min, max) {
     return Math.min(max, Math.max(min, val));
   }
@@ -124,6 +123,29 @@
         return formatSigned(d) + " " + label;
       })
       .join(" · ");
+  }
+
+  function buildDeltaChipsHtml(deltas) {
+    return Object.keys(deltas || {})
+      .map(function (indId) {
+        const d = Number(deltas[indId] || 0);
+        if (d === 0) return "";
+        const ind = CONTENT.indicators.find(function (i) {
+          return i.id === indId;
+        });
+        const label = ind ? ind.shortLabel || ind.name : indId;
+        const cls = d > 0 ? "impact-up" : "impact-down";
+        return (
+          '<span class="impact-chip ' +
+          cls +
+          '">' +
+          formatSigned(d) +
+          " " +
+          escapeHtml(label) +
+          "</span>"
+        );
+      })
+      .join("");
   }
 
   function isRuleNetBonus(deltas) {
@@ -353,7 +375,7 @@
     document.getElementById("footer-disclaimer-text").textContent =
       CONTENT.meta.footerDisclaimer;
 
-    // 1. OVERVIEW (Hero + Scenario Briefing + 2 Stakeholders with Always-Visible Stakes & Risks)
+    // 1. OVERVIEW (Balanced Hero + Compact Scenario & 2 Faction Dossiers)
     document.getElementById("hero-disclaimer").textContent = CONTENT.hero.disclaimerTag;
     document.getElementById("hero-eyebrow").textContent = CONTENT.hero.eyebrow;
 
@@ -412,14 +434,17 @@
             escapeHtml(stk.description) +
             "</p>" +
             "</div>" +
-            '<div class="stakeholder-meta-box always-open">' +
-            "<p><strong>Goal:</strong> " +
+            '<details class="stk-details">' +
+            '<summary><span class="stk-toggle-cue"><span class="disc-glyph"></span>Stakes &amp; Risks</span></summary>' +
+            '<div class="stakeholder-meta-box">' +
+            '<p><span class="meta-stamp stamp-goal">GOAL</span> ' +
             escapeHtml(stk.goal) +
             "</p>" +
-            "<p><strong>Risk:</strong> " +
+            '<p><span class="meta-stamp stamp-risk">RISK</span> ' +
             escapeHtml(stk.risk) +
             "</p>" +
             "</div>" +
+            "</details>" +
             "</article>"
           );
         })
@@ -429,25 +454,23 @@
       CONTENT.scenario.pipelineSteps
         .map(function (s) {
           return (
-            '<div class="pipeline-step">' +
-            '<div class="pipeline-num">[' +
+            '<div class="pipeline-mini-step">' +
+            '<span class="pipeline-num">[' +
             escapeHtml(s.step) +
-            "]</div>" +
-            '<div class="pipeline-title">' +
+            "]</span> " +
+            "<strong>" +
             escapeHtml(s.title) +
-            "</div>" +
-            '<p class="pipeline-detail">' +
+            ":</strong> " +
             escapeHtml(s.detail) +
-            "</p>" +
             "</div>"
           );
         })
         .join("");
 
-    // 2. SIMULATOR MULTIPLE-CHOICE CARDS SHELL
+    // 2. SIMULATOR 3-WAY SWITCH MODULES
     buildSimulatorLeversDom();
 
-    // 3. MODEL & ETHICS (Spreadsheet Tables + Grounding + APA References)
+    // 3. MODEL & ETHICS RETRO CODEX
     const me = CONTENT.modelAndEthics;
     document.getElementById("model-eyebrow").textContent = me.sectionEyebrow;
     document.getElementById("model-title").textContent = me.title;
@@ -457,21 +480,27 @@
     document.getElementById("model-hypothetical-banner").textContent =
       me.hypotheticalBanner;
 
-    renderModelTablesAndReferences();
+    renderModelCodexAndArchive();
   }
 
   // --------------------------------------------------------------------------
-  // SIMULATOR MULTIPLE-CHOICE CARDS (ALWAYS-VISIBLE DESCRIPTION & EXPLANATION)
+  // SIMULATOR 3-WAY HARDWARE SWITCH LEVERS (PROGRESSIVE DISCLOSURE ON [?])
   // --------------------------------------------------------------------------
   function buildImpactChipsHtml(weightsObj) {
-    return CONTENT.indicators
+    const items = CONTENT.indicators
       .map(function (ind) {
         const w = Number((weightsObj && weightsObj[ind.id]) || 0);
         return { label: ind.shortLabel || ind.name, weight: w };
       })
       .filter(function (x) {
         return x.weight !== 0;
-      })
+      });
+
+    if (items.length === 0) {
+      return '<span class="impact-chip impact-neutral">0 · Baseline Ref</span>';
+    }
+
+    return items
       .map(function (x) {
         const cls = x.weight > 0 ? "impact-up" : "impact-down";
         const sign = x.weight > 0 ? "+" : "";
@@ -494,9 +523,13 @@
     container.innerHTML = CONTENT.decisionVariables
       .map(function (v) {
         const selectedOpt = getSelectedOption(v, state.values[v.id]);
+        const isOpen = Boolean(state.openVarHelp[v.id]);
+
         const optionButtonsHtml = v.options
-          .map(function (opt) {
+          .map(function (opt, idx) {
             const isSelected = opt.id === selectedOpt.id;
+            const letter = opt.letter || ["a", "b", "c"][idx] || opt.id;
+            const compactLbl = opt.switchLabel || opt.shortLabel || opt.title;
             return (
               '<button type="button" class="mc-opt-btn ' +
               (isSelected ? "selected" : "") +
@@ -504,11 +537,15 @@
               escapeHtml(v.id) +
               '" data-opt-id="' +
               escapeHtml(opt.id) +
+              '" title="' +
+              escapeHtml(opt.id + ": " + opt.title) +
               '">' +
               '<span class="mc-opt-code">' +
-              escapeHtml(opt.id) +
-              "</span> " +
-              escapeHtml(opt.shortLabel || opt.title) +
+              escapeHtml(letter) +
+              "&middot;</span>" +
+              '<span class="mc-opt-lbl">' +
+              escapeHtml(compactLbl) +
+              "</span>" +
               "</button>"
             );
           })
@@ -526,6 +563,11 @@
           '<h4 class="var-name">' +
           escapeHtml(v.name) +
           "</h4>" +
+          '<button type="button" class="var-help-btn ' +
+          (isOpen ? "open" : "") +
+          '" data-toggle-help="' +
+          escapeHtml(v.id) +
+          '" title="Show description &amp; option explanation">[?]</button>' +
           "</div>" +
           '<span class="var-num-readout" id="val-' +
           escapeHtml(v.id) +
@@ -533,26 +575,32 @@
           escapeHtml(selectedOpt.id) +
           "</span>" +
           "</div>" +
-          '<p class="var-desc always-visible">' +
-          escapeHtml(v.summary) +
-          "</p>" +
-          '<div class="mc-options-group" role="radiogroup" aria-label="' +
+          '<div class="mc-switch-bank" role="radiogroup" aria-label="' +
           escapeHtml(v.name) +
           '">' +
           optionButtonsHtml +
           "</div>" +
+          '<div class="var-drawer ' +
+          (isOpen ? "" : "hidden") +
+          '" id="drawer-' +
+          escapeHtml(v.id) +
+          '">' +
+          '<p class="var-desc">' +
+          escapeHtml(v.summary) +
+          "</p>" +
+          '<p class="var-option-explanation" id="explain-' +
+          escapeHtml(v.id) +
+          '">' +
+          "<strong>" +
+          escapeHtml(selectedOpt.id + " · " + selectedOpt.title) +
+          ":</strong> " +
+          escapeHtml(selectedOpt.explanation) +
+          "</p>" +
           '<div class="var-impacts-mini" id="impacts-' +
           escapeHtml(v.id) +
           '">' +
           buildImpactChipsHtml(selectedOpt.weights) +
           "</div>" +
-          '<div class="var-option-explanation" id="explain-' +
-          escapeHtml(v.id) +
-          '">' +
-          "<strong>Explanation (" +
-          escapeHtml(selectedOpt.id) +
-          "):</strong> " +
-          escapeHtml(selectedOpt.explanation) +
           "</div>" +
           "</div>"
         );
@@ -561,23 +609,30 @@
   }
 
   function syncLeverControlsUi() {
+    let allOpen = true;
     CONTENT.decisionVariables.forEach(function (v) {
       const selectedOpt = getSelectedOption(v, state.values[v.id]);
+      const isOpen = Boolean(state.openVarHelp[v.id]);
+      if (!isOpen) allOpen = false;
+
       const readout = document.getElementById("val-" + v.id);
+      const drawerEl = document.getElementById("drawer-" + v.id);
       const impactsEl = document.getElementById("impacts-" + v.id);
       const explainEl = document.getElementById("explain-" + v.id);
+      const helpBtn = document.querySelector('[data-toggle-help="' + v.id + '"]');
 
       if (readout) readout.textContent = selectedOpt.id;
+      if (drawerEl) drawerEl.classList.toggle("hidden", !isOpen);
+      if (helpBtn) helpBtn.classList.toggle("open", isOpen);
+
       if (impactsEl) {
-        const chips = buildImpactChipsHtml(selectedOpt.weights);
-        impactsEl.innerHTML =
-          chips || '<span class="quiet-meta">Neutral direct effect (0)</span>';
+        impactsEl.innerHTML = buildImpactChipsHtml(selectedOpt.weights);
       }
       if (explainEl) {
         explainEl.innerHTML =
-          "<strong>Explanation (" +
-          escapeHtml(selectedOpt.id) +
-          "):</strong> " +
+          "<strong>" +
+          escapeHtml(selectedOpt.id + " · " + selectedOpt.title) +
+          ":</strong> " +
           escapeHtml(selectedOpt.explanation);
       }
 
@@ -589,6 +644,11 @@
         btn.classList.toggle("selected", optId === selectedOpt.id);
       });
     });
+
+    const toggleAllBtn = document.getElementById("toggle-all-levers-btn");
+    if (toggleAllBtn) {
+      toggleAllBtn.textContent = allOpen ? "Collapse All" : "Expand All";
+    }
   }
 
   // --------------------------------------------------------------------------
@@ -613,19 +673,22 @@
 
     document.getElementById("active-preset-badge").textContent = activePreset
       ? (activePreset.code + ": " + activePreset.name).toUpperCase()
-      : "CUSTOM POLICY CONFIGURATION";
+      : "CUSTOM POLICY LOADOUT";
 
     document.getElementById("simulator-presets-grid").innerHTML = CONTENT.presets
       .map(function (p) {
         const isAct = p.id === state.activePresetId;
+        const btnText = p.chipLabel || p.code;
         return (
           '<button type="button" class="preset-card-btn ' +
           (isAct ? "active" : "") +
           '" data-sim-preset="' +
           escapeHtml(p.id) +
+          '" title="' +
+          escapeHtml(p.code + ": " + p.name) +
           '">' +
           (isAct ? "▸ " : "") +
-          escapeHtml(p.code + " · " + p.name) +
+          escapeHtml(btnText) +
           "</button>"
         );
       })
@@ -633,11 +696,11 @@
 
     document.getElementById("preset-rationale-box").textContent = activePreset
       ? activePreset.rationale
-      : "Custom option combination selected across V1–V8. Inspect triggered interaction rules on the right or save this run in Compare Policies below.";
+      : "Custom option combination selected across V1–V8. Click any outcome meter on the right to inspect its math trace, or save this run in Compare Policies below.";
 
     const evalResult = evaluatePolicy(state.values);
 
-    // 1. Render 8 Segmented Outcome Meters (Keeping retro meter format + updated descriptions)
+    // 1. Render 8 Compact Segmented Outcome Meters (Description lives inside Math Trace on click)
     document.getElementById("consequence-indicators-container").innerHTML =
       evalResult.indicators
         .map(function (item) {
@@ -656,13 +719,16 @@
             (isSelected ? "selected" : "") +
             '" data-select-indicator="' +
             escapeHtml(ind.id) +
-            '" role="button" tabindex="0" title="Click to inspect math trace">' +
+            '" role="button" tabindex="0" title="Click to inspect math trace &amp; indicator definition">' +
             '<div class="ind-header">' +
             '<h4 class="ind-title">' +
             '<span class="ind-code-tag">' +
             escapeHtml(ind.code) +
             "</span> " +
             escapeHtml(ind.name) +
+            '<span class="ind-subtitle-inline"> &middot; ' +
+            escapeHtml(ind.subtitle) +
+            "</span>" +
             "</h4>" +
             '<div class="ind-score-cluster">' +
             '<span class="delta-tag ' +
@@ -690,15 +756,12 @@
             escapeHtml(ind.color) +
             '"></div>' +
             "</div>" +
-            '<p class="ind-desc">' +
-            escapeHtml(ind.description) +
-            "</p>" +
             "</div>"
           );
         })
         .join("");
 
-    // 2. Click-to-Inspect Math Console
+    // 2. Click-to-Inspect Math Console (Contains full indicator description + exact math)
     const inspectorEl = document.getElementById("formula-inspector-card");
     if (state.inspectedIndicatorId && evalResult.byId[state.inspectedIndicatorId]) {
       inspectorEl.classList.remove("hidden");
@@ -707,7 +770,7 @@
       inspectorEl.classList.add("hidden");
     }
 
-    // 3. Highlighted Active Event Alerts
+    // 3. Highlighted Active Event Alerts (1-line banners; [Why?] expands explanation)
     const alertsStrip = document.getElementById("active-alerts-strip");
     alertsStrip.innerHTML = evalResult.triggeredRules
       .map(function (entry) {
@@ -730,7 +793,7 @@
           symbol +
           " " +
           escapeHtml(rule.code) +
-          " · " +
+          " &middot; " +
           escapeHtml(deltaSummary) +
           "</span>" +
           escapeHtml(rule.name.toUpperCase()) +
@@ -747,7 +810,7 @@
       })
       .join("");
 
-    // 4. Full 8-Branch Interaction List Inside Drawer
+    // 4. Compact 8-Branch Interaction List Inside Drawer
     document.getElementById("triggered-count-badge").textContent =
       evalResult.triggeredRules.length +
       " / " +
@@ -785,7 +848,7 @@
             '">' +
             badgeText +
             "</span>" +
-            escapeHtml(rule.code + ": " + rule.name) +
+            escapeHtml(rule.code + " · " + rule.name) +
             "</div>" +
             '<div class="int-right-actions">' +
             '<span class="int-delta" style="' +
@@ -798,18 +861,20 @@
             '">Test</button>' +
             "</div>" +
             "</div>" +
-            '<div class="int-condition">' +
+            '<details class="int-mini-details">' +
+            "<summary>" +
             escapeHtml(rule.conditionSummary) +
-            "</div>" +
+            ' <span class="quiet-meta">[Why?]</span></summary>' +
             '<p class="int-just">' +
             escapeHtml(rule.justification) +
             "</p>" +
+            "</details>" +
             "</div>"
           );
         })
         .join("");
 
-    // 5. Secondary Radar & Comparison (No composite average score per V6 assumption!)
+    // 5. Secondary Radar & Scorecard Comparison
     const sorted = evalResult.indicators.slice().sort(function (a, b) {
       return b.score - a.score;
     });
@@ -835,7 +900,7 @@
       " (" +
       lowest.score +
       "/100)</div>" +
-      "<div><strong>ACTIVE INTERACTIONS:</strong> " +
+      "<div><strong>ACTIVE COMBOS:</strong> " +
       (evalResult.triggeredRules.length > 0
         ? evalResult.triggeredRules
             .map(function (r) {
@@ -845,7 +910,7 @@
         : "None") +
       "</div>";
 
-    renderComparisonTable(evalResult);
+    renderComparisonScorecards(evalResult);
   }
 
   function renderFormulaInspector(inspected) {
@@ -910,16 +975,16 @@
 
     document.getElementById("formula-inspector-card").innerHTML =
       '<div class="inspector-top">' +
-      '<span class="inspector-kicker">MATH TRACE · ' +
+      '<span class="inspector-kicker">MATH TRACE &middot; ' +
       escapeHtml(ind.code + " " + ind.name.toUpperCase()) +
       "</span>" +
       '<button type="button" class="inspector-close-btn" id="close-inspector-btn">[x] Hide</button>' +
       "</div>" +
       '<p class="inspector-desc">' +
       escapeHtml(ind.description) +
-      " (" +
+      ' <span class="inspector-pillar">(' +
       escapeHtml(ind.pillarTag) +
-      ")</p>" +
+      ")</span></p>" +
       '<div class="inspector-equation">' +
       escapeHtml(eqString) +
       "</div>" +
@@ -930,9 +995,107 @@
   }
 
   // --------------------------------------------------------------------------
-  // SIDE-BY-SIDE COMPARISON TABLE
+  // RETRO POLICY SCORECARDS (USED IN COMPARE DRAWER & BENCHMARKS DRAWER)
   // --------------------------------------------------------------------------
-  function renderComparisonTable(currentEval) {
+  function buildPolicyScorecardHtml(cardSpec) {
+    const evalRes = cardSpec.evalResult;
+    const loadoutTags = CONTENT.decisionVariables
+      .map(function (v) {
+        return (
+          '<span class="loadout-code-chip">' +
+          escapeHtml(cardSpec.values[v.id] || "-") +
+          "</span>"
+        );
+      })
+      .join("");
+
+    const comboTags =
+      evalRes.triggeredRules.length > 0
+        ? evalRes.triggeredRules
+            .map(function (t) {
+              const cls = isRuleNetBonus(t.rule.deltas)
+                ? "impact-up"
+                : "impact-down";
+              return (
+                '<span class="impact-chip ' +
+                cls +
+                '">' +
+                escapeHtml(t.rule.code) +
+                "</span>"
+              );
+            })
+            .join("")
+        : '<span class="impact-chip impact-neutral">No Combos</span>';
+
+    const miniMeters = CONTENT.indicators
+      .map(function (ind) {
+        const sc = evalRes.byId[ind.id].score;
+        return (
+          '<div class="sc-meter-row">' +
+          '<span class="sc-meter-lbl">' +
+          escapeHtml(ind.code + " " + ind.shortLabel) +
+          "</span>" +
+          '<div class="sc-meter-bar"><div class="sc-meter-fill" style="width:' +
+          sc +
+          "%;background:" +
+          escapeHtml(ind.color) +
+          '"></div></div>' +
+          '<span class="sc-meter-val">' +
+          sc +
+          "</span>" +
+          "</div>"
+        );
+      })
+      .join("");
+
+    const actionBtn = cardSpec.loadPresetId
+      ? '<button type="button" class="console-jump-btn" data-load-preset-jump="' +
+        escapeHtml(cardSpec.loadPresetId) +
+        '">Load &rarr;</button>'
+      : cardSpec.loadValuesJson
+      ? '<button type="button" class="console-jump-btn" data-load-snap-idx="' +
+        escapeHtml(String(cardSpec.snapIdx)) +
+        '">Load &rarr;</button>'
+      : '<span class="console-tag">LIVE</span>';
+
+    const takeawayHtml = cardSpec.rationale
+      ? '<details class="stk-details sc-takeaway"><summary><span class="disc-glyph"></span>Policy takeaway</summary><p class="sc-takeaway-text">' +
+        escapeHtml(cardSpec.rationale) +
+        "</p></details>"
+      : "";
+
+    return (
+      '<article class="policy-scorecard ' +
+      (cardSpec.isCurrent ? "is-current" : "") +
+      '">' +
+      '<div class="sc-titlebar">' +
+      "<div>" +
+      '<div class="sc-kicker">' +
+      escapeHtml(cardSpec.kicker) +
+      "</div>" +
+      '<div class="sc-title">' +
+      escapeHtml(cardSpec.title) +
+      "</div>" +
+      "</div>" +
+      actionBtn +
+      "</div>" +
+      '<div class="sc-body">' +
+      '<div class="sc-chips-row">' +
+      loadoutTags +
+      "</div>" +
+      '<div class="sc-combos-row">' +
+      comboTags +
+      "</div>" +
+      '<div class="sc-meters-grid">' +
+      miniMeters +
+      "</div>" +
+      takeawayHtml +
+      "</div>" +
+      "</article>"
+    );
+  }
+
+  function renderComparisonScorecards(currentEval) {
     document.getElementById("saved-count").textContent = String(
       state.savedSnapshots.length
     );
@@ -943,223 +1106,277 @@
       .getElementById("compare-mode-saved")
       .classList.toggle("active", state.compareMode === "saved");
 
-    const columns = [
-      {
-        title: "Current",
+    const cards = [
+      buildPolicyScorecardHtml({
+        isCurrent: true,
+        kicker: "ACTIVE DESK",
+        title: "Current Policy",
         values: state.values,
         evalResult: currentEval
-      }
+      })
     ];
 
     if (state.compareMode === "presets") {
       CONTENT.presets.forEach(function (p) {
-        columns.push({
-          title: p.code,
-          subtitle: p.name,
-          values: p.values,
-          evalResult: evaluatePolicy(p.values)
-        });
+        cards.push(
+          buildPolicyScorecardHtml({
+            kicker: p.code.toUpperCase(),
+            title: p.name,
+            values: p.values,
+            evalResult: evaluatePolicy(p.values),
+            loadPresetId: p.id
+          })
+        );
       });
     } else {
-      state.savedSnapshots.forEach(function (snap) {
-        columns.push({
-          title: snap.name,
-          values: snap.values,
-          evalResult: evaluatePolicy(snap.values)
-        });
+      state.savedSnapshots.forEach(function (snap, idx) {
+        cards.push(
+          buildPolicyScorecardHtml({
+            kicker: "SAVED RUN #" + (idx + 1),
+            title: snap.name,
+            values: snap.values,
+            evalResult: evaluatePolicy(snap.values),
+            loadValuesJson: true,
+            snapIdx: idx
+          })
+        );
       });
     }
 
-    const headerCells = columns
-      .map(function (col) {
-        return (
-          '<th class="num-cell" title="' +
-          escapeHtml(col.subtitle || col.title) +
-          '">' +
-          escapeHtml(col.title) +
-          "</th>"
-        );
-      })
-      .join("");
-
-    const indicatorRows = CONTENT.indicators
-      .map(function (ind) {
-        const cells = columns
-          .map(function (col) {
-            const score = col.evalResult.byId[ind.id].score;
-            return '<td class="num-cell"><strong>' + score + "</strong></td>";
-          })
-          .join("");
-        return (
-          "<tr><td><strong>" +
-          escapeHtml(ind.code + " · " + ind.name) +
-          "</strong></td>" +
-          cells +
-          "</tr>"
-        );
-      })
-      .join("");
-
-    const variableRows = CONTENT.decisionVariables
-      .map(function (v) {
-        const cells = columns
-          .map(function (col) {
-            return (
-              '<td class="num-cell"><code>' +
-              escapeHtml(col.values[v.id] || "-") +
-              "</code></td>"
-            );
-          })
-          .join("");
-        return (
-          "<tr><td>" +
-          escapeHtml(v.code + " · " + v.name) +
-          "</td>" +
-          cells +
-          "</tr>"
-        );
-      })
-      .join("");
-
     const emptyNotice =
       state.compareMode === "saved" && state.savedSnapshots.length === 0
-        ? '<p class="quiet-disclaimer" style="padding:0.65rem 0.85rem;margin:0;">No saved runs yet. Click <strong>Save</strong> above to record up to 3 custom policies.</p>'
+        ? '<p class="quiet-disclaimer">No saved runs yet. Name your policy above and click <strong>Save</strong> to compare up to 3 custom runs.</p>'
         : "";
 
-    document.getElementById("comparison-table-container").innerHTML =
-      '<table class="data-table">' +
-      "<thead><tr><th>Indicator / Policy Lever</th>" +
-      headerCells +
-      "</tr></thead>" +
-      "<tbody>" +
-      '<tr class="table-group-divider"><td colspan="' +
-      (columns.length + 1) +
-      '">Outcome Indicators (0–100, Baseline = 50)</td></tr>' +
-      indicatorRows +
-      '<tr class="table-group-divider"><td colspan="' +
-      (columns.length + 1) +
-      '">Selected Policy Options (V1–V8)</td></tr>' +
-      variableRows +
-      "</tbody></table>" +
-      emptyNotice;
+    document.getElementById("comparison-cards-container").innerHTML =
+      cards.join("") + emptyNotice;
   }
 
   // --------------------------------------------------------------------------
-  // MODEL & ETHICS SPREADSHEET TABLES + INTEGRATED APA REFERENCES
+  // MODEL & ETHICS RETRO CODEX (ZERO TABLES — MODULE DOSSIERS & ARCHIVE)
   // --------------------------------------------------------------------------
-  function renderRefListHtml(refs) {
+  function renderSourceStampsHtml(refs) {
     if (!Array.isArray(refs) || refs.length === 0) return "";
     return (
-      '<ul class="sheet-ref-list">' +
+      '<div class="codex-sources-strip">' +
+      '<span class="codex-sources-lbl">SOURCES:</span>' +
       refs
         .map(function (r) {
-          return "<li>" + escapeHtml(r) + "</li>";
+          return '<span class="source-stamp">' + escapeHtml(r) + "</span>";
         })
         .join("") +
-      "</ul>"
+      "</div>"
     );
   }
 
-  function renderModelTablesAndReferences() {
+  function renderModelCodexAndArchive() {
     const me = CONTENT.modelAndEthics;
 
-    // 1. Direct Rules Spreadsheet Table (All Main Rules columns except Col D Explanation per Option)
-    const directRowsHtml = CONTENT.decisionVariables
-      .map(function (v) {
+    // 1. Core Ethical Dilemmas (3 Highlighted Retro Cards)
+    document.getElementById("tradeoffs-grid").innerHTML = (
+      me.coreTradeOffs || []
+    )
+      .map(function (t) {
         return (
-          "<tr>" +
-          '<td class="sheet-col-var"><div class="sheet-var-heading">' +
-          nl2brEscaped(v.tableHeading) +
-          '</div><div class="sheet-tension-tag">' +
-          escapeHtml(v.ethicalTension) +
-          "</div></td>" +
-          '<td class="sheet-col-desc">' +
-          escapeHtml(v.description) +
-          "</td>" +
-          '<td class="sheet-col-dir mono-pre">' +
-          nl2brEscaped(v.directionOfEffect) +
-          "</td>" +
-          '<td class="sheet-col-weights mono-pre">' +
-          nl2brEscaped(v.numericalWeightsText) +
-          "</td>" +
-          '<td class="sheet-col-just">' +
-          escapeHtml(v.justification) +
-          "</td>" +
-          '<td class="sheet-col-assump">' +
-          escapeHtml(v.assumptions) +
-          "</td>" +
-          '<td class="sheet-col-refs">' +
-          renderRefListHtml(v.references) +
-          "</td>" +
-          "</tr>"
+          '<article class="tradeoff-card">' +
+          '<h4 class="tradeoff-title">' +
+          escapeHtml(t.title) +
+          "</h4>" +
+          '<p class="tradeoff-summary">' +
+          escapeHtml(t.summary) +
+          "</p>" +
+          '<details class="tradeoff-more">' +
+          "<summary><span class=\"disc-glyph\"></span>Mechanics</summary>" +
+          '<p class="tradeoff-detail">' +
+          escapeHtml(t.detail) +
+          "</p>" +
+          "</details>" +
+          "</article>"
         );
       })
       .join("");
 
-    document.getElementById("main-rules-table-wrap").innerHTML =
-      '<table class="data-table model-sheet-table">' +
-      "<thead><tr>" +
-      "<th>Var &amp; Options</th>" +
-      "<th>Variable Description</th>" +
-      "<th>Direction of Effect</th>" +
-      "<th>Numerical Weights (Values)</th>" +
-      "<th>Justification</th>" +
-      "<th>Assumptions &amp; Limitations</th>" +
-      "<th>References</th>" +
-      "</tr></thead>" +
-      "<tbody>" +
-      directRowsHtml +
-      "</tbody></table>";
+    // 2. Direct Policy Module Codex (V1–V8 Accordions — No Table!)
+    document.getElementById("direct-codex-stack").innerHTML =
+      CONTENT.decisionVariables
+        .map(function (v) {
+          const optionCards = v.options
+            .map(function (opt) {
+              return (
+                '<div class="codex-opt-card">' +
+                '<div class="codex-opt-head">' +
+                '<span class="var-num-readout codex-opt-code">' +
+                escapeHtml(opt.id) +
+                "</span>" +
+                (opt.ruleTag
+                  ? '<span class="codex-tier-tag">' +
+                    escapeHtml(opt.ruleTag) +
+                    "</span>"
+                  : "") +
+                "</div>" +
+                '<div class="codex-opt-title">' +
+                escapeHtml(opt.title) +
+                "</div>" +
+                '<p class="codex-opt-sub">' +
+                escapeHtml(opt.fullLabel) +
+                "</p>" +
+                '<div class="var-impacts-mini">' +
+                buildImpactChipsHtml(opt.weights) +
+                "</div>" +
+                "</div>"
+              );
+            })
+            .join("");
 
-    // 2. Pairwise Interaction Rules Spreadsheet Table (INT1–INT6)
-    const intRowsHtml = (CONTENT.interactionFamilies || [])
-      .map(function (fam) {
+          return (
+            '<details class="disclosure-drawer codex-drawer direct-codex-item">' +
+            '<summary class="disclosure-summary">' +
+            '<span><span class="disc-glyph"></span><span class="codex-id-inline">' +
+            escapeHtml(v.code) +
+            "</span> &middot; " +
+            escapeHtml(v.name) +
+            "</span>" +
+            '<span class="disclosure-hint">' +
+            escapeHtml(v.shortTension || v.ethicalTension) +
+            "</span>" +
+            "</summary>" +
+            '<div class="disclosure-body codex-body">' +
+            '<div class="codex-lead-row">' +
+            '<p class="codex-lead-text">' +
+            escapeHtml(v.summary) +
+            "</p>" +
+            '<details class="stk-details codex-scope-toggle">' +
+            "<summary><span class=\"disc-glyph\"></span>Full variable scope</summary>" +
+            '<p class="codex-scope-text">' +
+            escapeHtml(v.description) +
+            "</p>" +
+            "</details>" +
+            "</div>" +
+            '<div class="codex-options-grid">' +
+            optionCards +
+            "</div>" +
+            '<div class="codex-meta-grid">' +
+            '<div class="codex-meta-tile">' +
+            '<div class="codex-sublabel">JUSTIFICATION &amp; EVIDENCE</div>' +
+            "<p>" +
+            escapeHtml(v.justification) +
+            "</p>" +
+            "</div>" +
+            '<div class="codex-meta-tile">' +
+            '<div class="codex-sublabel">ASSUMPTIONS &amp; LIMITS</div>' +
+            "<p>" +
+            escapeHtml(v.assumptions) +
+            "</p>" +
+            "</div>" +
+            "</div>" +
+            renderSourceStampsHtml(v.references) +
+            "</div>" +
+            "</details>"
+          );
+        })
+        .join("");
+
+    // 3. Pairwise Combo Codex (INT1–INT6 Accordions — No Table!)
+    document.getElementById("interactions-codex-stack").innerHTML = (
+      CONTENT.interactionFamilies || []
+    )
+      .map(function (fam, idx) {
+        const famCode = fam.code || "INT" + (idx + 1);
+        const branches = CONTENT.interactions.filter(function (r) {
+          return r.familyCode === famCode;
+        });
+
+        const branchCards = branches
+          .map(function (b) {
+            const bonus = isRuleNetBonus(b.deltas);
+            const cls = bonus ? "branch-bonus" : "branch-penalty";
+            return (
+              '<div class="codex-branch-card ' +
+              cls +
+              '">' +
+              '<div class="codex-branch-top">' +
+              "<div>" +
+              '<span class="codex-branch-code">' +
+              escapeHtml(b.code) +
+              "</span> " +
+              "<strong>" +
+              escapeHtml(b.name) +
+              "</strong>" +
+              "</div>" +
+              '<button type="button" class="demo-rule-btn" data-demo-rule-jump="' +
+              escapeHtml(b.id) +
+              '">Test in Sim &rarr;</button>' +
+              "</div>" +
+              '<div class="codex-branch-cond">IF ' +
+              escapeHtml(b.conditionSummary) +
+              "</div>" +
+              '<div class="var-impacts-mini">' +
+              buildDeltaChipsHtml(b.deltas) +
+              "</div>" +
+              '<p class="codex-branch-desc">' +
+              escapeHtml(b.explanation) +
+              "</p>" +
+              "</div>"
+            );
+          })
+          .join("");
+
         return (
-          "<tr>" +
-          '<td class="sheet-col-var"><div class="sheet-var-heading">' +
-          nl2brEscaped(fam.tableHeading) +
-          '</div><div class="sheet-tension-tag">' +
-          escapeHtml(fam.ethicalTension) +
-          "</div></td>" +
-          '<td class="sheet-col-desc">' +
-          escapeHtml(fam.description) +
-          "</td>" +
-          '<td class="sheet-col-dir mono-pre">' +
-          nl2brEscaped(fam.directionOfEffect) +
-          "</td>" +
-          '<td class="sheet-col-weights mono-pre">' +
-          nl2brEscaped(fam.numericalWeightsText) +
-          "</td>" +
-          '<td class="sheet-col-just">' +
+          '<details class="disclosure-drawer codex-drawer int-codex-item">' +
+          '<summary class="disclosure-summary">' +
+          '<span><span class="disc-glyph"></span><span class="codex-id-inline">' +
+          escapeHtml(famCode) +
+          "</span> &middot; " +
+          escapeHtml(fam.shortTitle || fam.ethicalTension) +
+          "</span>" +
+          '<span class="disclosure-hint">' +
+          escapeHtml(fam.deltaBadge || fam.ethicalTension) +
+          "</span>" +
+          "</summary>" +
+          '<div class="disclosure-body codex-body">' +
+          '<p class="codex-lead-text">' +
+          escapeHtml(fam.summary) +
+          "</p>" +
+          '<div class="codex-branches-grid">' +
+          branchCards +
+          "</div>" +
+          '<div class="codex-meta-grid">' +
+          '<div class="codex-meta-tile">' +
+          '<div class="codex-sublabel">JUSTIFICATION &amp; EVIDENCE</div>' +
+          "<p>" +
           escapeHtml(fam.justification) +
-          "</td>" +
-          '<td class="sheet-col-assump">' +
+          "</p>" +
+          "</div>" +
+          '<div class="codex-meta-tile">' +
+          '<div class="codex-sublabel">ASSUMPTIONS &amp; LIMITS</div>' +
+          "<p>" +
           escapeHtml(fam.assumptions) +
-          "</td>" +
-          '<td class="sheet-col-refs">' +
-          renderRefListHtml(fam.references) +
-          "</td>" +
-          "</tr>"
+          "</p>" +
+          "</div>" +
+          "</div>" +
+          renderSourceStampsHtml(fam.references) +
+          "</div>" +
+          "</details>"
         );
       })
       .join("");
 
-    document.getElementById("interactions-doc-table-wrap").innerHTML =
-      '<table class="data-table model-sheet-table">' +
-      "<thead><tr>" +
-      "<th>Pairwise Interaction (INT1&ndash;INT6)</th>" +
-      "<th>Interaction Description</th>" +
-      "<th>Direction of Effect</th>" +
-      "<th>Numerical Weights (Values)</th>" +
-      "<th>Justification</th>" +
-      "<th>Assumptions &amp; Limitations</th>" +
-      "<th>References</th>" +
-      "</tr></thead>" +
-      "<tbody>" +
-      intRowsHtml +
-      "</tbody></table>";
+    // 4. Worked Policy Benchmarks (6 Retro Preset Scorecards — No Table!)
+    document.getElementById("preset-benchmarks-grid").innerHTML =
+      CONTENT.presets
+        .map(function (p) {
+          return buildPolicyScorecardHtml({
+            kicker: p.code.toUpperCase(),
+            title: p.name,
+            values: p.values,
+            evalResult: evaluatePolicy(p.values),
+            loadPresetId: p.id,
+            rationale: p.rationale
+          });
+        })
+        .join("");
 
-    // 3. Grounding, Assumptions, Surprising Trade-Offs & Boundaries (Page 3)
+    // 5. Grounding, Surprising Trade-Offs & Model Boundaries
     document.getElementById("grounding-sections-container").innerHTML = (
       me.groundingSections || []
     )
@@ -1180,90 +1397,32 @@
       })
       .join("");
 
-    // 4. Key Assumptions & Limitations Matrix
-    document.getElementById("assumptions-table-wrap").innerHTML =
-      '<table class="data-table">' +
-      "<thead><tr><th>Assumption / Limitation</th><th>Scope</th><th>Model Implementation</th><th>Explanation &amp; Implications</th></tr></thead>" +
-      "<tbody>" +
-      (me.assumptionsTable || [])
-        .map(function (a) {
-          return (
-            "<tr>" +
-            "<td><strong>" +
-            escapeHtml(a.title) +
-            "</strong></td>" +
-            "<td><code>" +
-            escapeHtml(a.scope) +
-            "</code></td>" +
-            "<td>" +
-            escapeHtml(a.implementation) +
-            "</td>" +
-            "<td>" +
-            escapeHtml(a.explanation) +
-            "</td>" +
-            "</tr>"
-          );
-        })
-        .join("") +
-      "</tbody></table>";
-
-    // 5. Worked Preset Benchmarks Table (Live-Evaluated)
-    const indShortHeaders = CONTENT.indicators
-      .map(function (ind) {
-        return '<th class="num-cell">' + escapeHtml(ind.code + " " + ind.shortLabel) + "</th>";
-      })
-      .join("");
-
-    const benchRows = CONTENT.presets
-      .map(function (p) {
-        const res = evaluatePolicy(p.values);
-        const optSummary = CONTENT.decisionVariables
-          .map(function (v) {
-            return p.values[v.id];
-          })
-          .join(", ");
-        const trigSummary =
-          res.triggeredRules.length > 0
-            ? res.triggeredRules
-                .map(function (t) {
-                  return t.rule.code;
-                })
-                .join(", ")
-            : "None";
-        const scoreCells = CONTENT.indicators
-          .map(function (ind) {
-            return '<td class="num-cell"><strong>' + res.byId[ind.id].score + "</strong></td>";
-          })
-          .join("");
+    // 6. Key Assumptions Cards + IS 201 Course Pillars (No Table!)
+    document.getElementById("assumptions-cards-grid").innerHTML = (
+      me.assumptionsTable || []
+    )
+      .map(function (a) {
         return (
-          "<tr>" +
-          "<td><strong>" +
-          escapeHtml(p.code + ": " + p.name) +
-          '</strong><div class="quiet-meta">' +
-          escapeHtml(optSummary) +
-          "</div></td>" +
-          "<td><code>" +
-          escapeHtml(trigSummary) +
-          "</code></td>" +
-          scoreCells +
-          "<td>" +
-          escapeHtml(p.rationale) +
-          "</td>" +
-          "</tr>"
+          '<article class="concept-card">' +
+          '<div class="assumption-stamps">' +
+          '<span class="ref-cat-badge">' +
+          escapeHtml(a.scope) +
+          "</span>" +
+          '<span class="source-stamp">' +
+          escapeHtml(a.implementation) +
+          "</span>" +
+          "</div>" +
+          '<h4 class="concept-name">' +
+          escapeHtml(a.title) +
+          "</h4>" +
+          '<p class="concept-desc">' +
+          escapeHtml(a.explanation) +
+          "</p>" +
+          "</article>"
         );
       })
       .join("");
 
-    document.getElementById("preset-benchmarks-table-wrap").innerHTML =
-      '<table class="data-table">' +
-      "<thead><tr><th>Preset Configuration</th><th>Triggered Rules</th>" +
-      indShortHeaders +
-      "<th>Key Takeaway</th></tr></thead>" +
-      "<tbody>" +
-      benchRows +
-      "</tbody></table>";
-
-    // 6. Course Concepts Applied
     document.getElementById("course-concepts-grid").innerHTML = (
       me.courseConcepts || []
     )
@@ -1284,33 +1443,78 @@
       })
       .join("");
 
-    // 7. Consolidated APA References (28 Verified Sources)
-    const refs = me.references || [];
+    // 7. Consolidated APA Source Archive with Category Filter
+    renderReferencesArchive();
+  }
+
+  function renderReferencesArchive() {
+    const refs = (CONTENT.modelAndEthics && CONTENT.modelAndEthics.references) || [];
     document.getElementById("references-count-badge").textContent =
       refs.length + " Sources";
 
-    document.getElementById("references-table-wrap").innerHTML =
-      '<table class="data-table">' +
-      "<thead><tr><th>#</th><th>Category</th><th>Full Reference (APA)</th></tr></thead>" +
-      "<tbody>" +
-      refs
-        .map(function (r) {
-          return (
-            "<tr>" +
-            '<td class="num-cell"><strong>' +
-            r.num +
-            "</strong></td>" +
-            "<td><span class=\"ref-cat-badge\">" +
-            escapeHtml(r.category) +
-            "</span></td>" +
-            "<td>" +
-            escapeHtml(r.citation) +
-            "</td>" +
-            "</tr>"
-          );
-        })
-        .join("") +
-      "</tbody></table>";
+    const categories = [];
+    refs.forEach(function (r) {
+      if (categories.indexOf(r.category) === -1) {
+        categories.push(r.category);
+      }
+    });
+
+    const filterBtns = [
+      '<button type="button" class="ref-filter-btn ' +
+        (state.refCategory === "ALL" ? "active" : "") +
+        '" data-ref-cat="ALL">All (' +
+        refs.length +
+        ")</button>"
+    ].concat(
+      categories.map(function (cat) {
+        const count = refs.filter(function (r) {
+          return r.category === cat;
+        }).length;
+        const isAct = state.refCategory === cat;
+        return (
+          '<button type="button" class="ref-filter-btn ' +
+          (isAct ? "active" : "") +
+          '" data-ref-cat="' +
+          escapeHtml(cat) +
+          '">' +
+          escapeHtml(cat) +
+          " (" +
+          count +
+          ")</button>"
+        );
+      })
+    );
+
+    document.getElementById("references-filter-bar").innerHTML =
+      filterBtns.join("");
+
+    const filtered =
+      state.refCategory === "ALL"
+        ? refs
+        : refs.filter(function (r) {
+            return r.category === state.refCategory;
+          });
+
+    document.getElementById("references-archive-list").innerHTML = filtered
+      .map(function (r) {
+        const numPad = r.num < 10 ? "0" + r.num : String(r.num);
+        return (
+          '<div class="ref-archive-card">' +
+          '<div class="ref-archive-meta">' +
+          '<span class="ref-num-stamp">[' +
+          escapeHtml(numPad) +
+          "]</span>" +
+          '<span class="ref-cat-badge">' +
+          escapeHtml(r.category) +
+          "</span>" +
+          "</div>" +
+          '<p class="ref-citation-text">' +
+          escapeHtml(r.citation) +
+          "</p>" +
+          "</div>"
+        );
+      })
+      .join("");
   }
 
   // --------------------------------------------------------------------------
@@ -1377,6 +1581,33 @@
         return;
       }
 
+      const loadPresetJump = e.target.closest("[data-load-preset-jump]");
+      if (loadPresetJump) {
+        applyPreset(loadPresetJump.getAttribute("data-load-preset-jump"));
+        switchTab("simulator");
+        return;
+      }
+
+      const loadSnapJump = e.target.closest("[data-load-snap-idx]");
+      if (loadSnapJump) {
+        const idx = Number(loadSnapJump.getAttribute("data-load-snap-idx"));
+        const snap = state.savedSnapshots[idx];
+        if (snap && snap.values) {
+          state.values = Object.assign({}, snap.values);
+          renderSimulatorDashboard();
+          switchTab("simulator");
+        }
+        return;
+      }
+
+      const helpBtn = e.target.closest("[data-toggle-help]");
+      if (helpBtn) {
+        const varId = helpBtn.getAttribute("data-toggle-help");
+        state.openVarHelp[varId] = !state.openVarHelp[varId];
+        syncLeverControlsUi();
+        return;
+      }
+
       const mcOptBtn = e.target.closest(".mc-opt-btn");
       if (mcOptBtn) {
         const varId = mcOptBtn.getAttribute("data-var-id");
@@ -1413,8 +1644,67 @@
           state.inspectedIndicatorId = firstTarget;
           renderSimulatorDashboard();
         }
+        return;
+      }
+
+      const demoRuleJump = e.target.closest("[data-demo-rule-jump]");
+      if (demoRuleJump) {
+        const ruleId = demoRuleJump.getAttribute("data-demo-rule-jump");
+        const foundRule = CONTENT.interactions.find(function (r) {
+          return r.id === ruleId;
+        });
+        if (foundRule && foundRule.demoValues) {
+          state.values = Object.assign({}, foundRule.demoValues);
+          const firstTarget = Object.keys(foundRule.deltas || {})[0] || null;
+          state.inspectedIndicatorId = firstTarget;
+          renderSimulatorDashboard();
+          switchTab("simulator");
+        }
+        return;
+      }
+
+      const refCatBtn = e.target.closest("[data-ref-cat]");
+      if (refCatBtn) {
+        state.refCategory = refCatBtn.getAttribute("data-ref-cat");
+        renderReferencesArchive();
       }
     });
+
+    document
+      .getElementById("toggle-all-levers-btn")
+      .addEventListener("click", function () {
+        const anyClosed = CONTENT.decisionVariables.some(function (v) {
+          return !state.openVarHelp[v.id];
+        });
+        CONTENT.decisionVariables.forEach(function (v) {
+          state.openVarHelp[v.id] = anyClosed;
+        });
+        syncLeverControlsUi();
+      });
+
+    document
+      .getElementById("toggle-all-direct-btn")
+      .addEventListener("click", function (ev) {
+        state.allDirectOpen = !state.allDirectOpen;
+        document.querySelectorAll(".direct-codex-item").forEach(function (d) {
+          d.open = state.allDirectOpen;
+        });
+        ev.currentTarget.textContent = state.allDirectOpen
+          ? "Collapse All"
+          : "Expand All";
+      });
+
+    document
+      .getElementById("toggle-all-int-btn")
+      .addEventListener("click", function (ev) {
+        state.allIntOpen = !state.allIntOpen;
+        document.querySelectorAll(".int-codex-item").forEach(function (d) {
+          d.open = state.allIntOpen;
+        });
+        ev.currentTarget.textContent = state.allIntOpen
+          ? "Collapse All"
+          : "Expand All";
+      });
 
     document
       .getElementById("reset-neutral-btn")
