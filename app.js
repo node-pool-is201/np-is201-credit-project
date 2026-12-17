@@ -437,16 +437,14 @@
         vChaps.innerHTML = vid.chapters
           .map(function (ch) {
             return (
-              '<div class="video-chapter-row">' +
+              '<span class="video-chapter-pill" title="' +
+              escapeHtml(ch.detail) +
+              '">' +
               '<span class="pipeline-num">[' +
               escapeHtml(ch.step) +
-              "]</span>" +
-              "<div><strong>" +
+              "]</span> " +
               escapeHtml(ch.title) +
-              "</strong><p>" +
-              escapeHtml(ch.detail) +
-              "</p></div>" +
-              "</div>"
+              "</span>"
             );
           })
           .join("");
@@ -1659,6 +1657,29 @@
     }
   }
 
+  function switchHomePanel(mode) {
+    const isVideo = mode === "video";
+    const scenBtn = document.getElementById("home-mode-scenario");
+    const vidBtn = document.getElementById("home-mode-video");
+    const scenPan = document.getElementById("home-subpanel-scenario");
+    const vidPan = document.getElementById("home-subpanel-video");
+    const heroVidBtn = document.getElementById("hero-video-cta");
+
+    if (scenBtn) scenBtn.classList.toggle("active", !isVideo);
+    if (vidBtn) vidBtn.classList.toggle("active", isVideo);
+    if (scenPan) scenPan.classList.toggle("active", !isVideo);
+    if (vidPan) vidPan.classList.toggle("active", isVideo);
+    if (heroVidBtn) {
+      heroVidBtn.innerHTML = isVideo
+        ? "&#9656; Scenario Briefing"
+        : "&#9654; Watch Video";
+      heroVidBtn.setAttribute(
+        "data-home-panel",
+        isVideo ? "scenario" : "video"
+      );
+    }
+  }
+
   function applyPreset(presetId) {
     const preset = CONTENT.presets.find(function (p) {
       return p.id === presetId;
@@ -1698,6 +1719,13 @@
       if (targetTabEl) {
         e.preventDefault();
         switchTab(targetTabEl.getAttribute("data-tab-target"));
+        return;
+      }
+
+      const homePanelBtn = closestEl(e, "[data-home-panel]");
+      if (homePanelBtn) {
+        e.preventDefault();
+        switchHomePanel(homePanelBtn.getAttribute("data-home-panel"));
         return;
       }
 

@@ -8,13 +8,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6.4" />
+  <link rel="stylesheet" href="styles.css?v=6.5" />
   <script>
     // Instant zero-latency tab switching from first paint (before external scripts finish loading)
     document.addEventListener("click", function (e) {
       if (window.__NP_APP_BOUND__) return;
       var base = e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement;
       if (!base || !base.closest) return;
+      var hp = base.closest("[data-home-panel]");
+      if (hp) {
+        e.preventDefault();
+        var v = hp.getAttribute("data-home-panel") === "video";
+        var sb = document.getElementById("home-mode-scenario");
+        var vb = document.getElementById("home-mode-video");
+        var sp = document.getElementById("home-subpanel-scenario");
+        var vp = document.getElementById("home-subpanel-video");
+        if (sb) sb.classList.toggle("active", !v);
+        if (vb) vb.classList.toggle("active", v);
+        if (sp) sp.classList.toggle("active", !v);
+        if (vp) vp.classList.toggle("active", v);
+        return;
+      }
       var jump = base.closest("[data-tab-target]");
       var nav = base.closest(".nav-tab[data-tab]");
       var tab = jump ? jump.getAttribute("data-tab-target") : nav ? nav.getAttribute("data-tab") : null;
@@ -92,6 +106,9 @@
             <button type="button" class="btn-action-lg" data-tab-target="simulator" id="hero-primary-cta">
               Open Policy Simulator &rarr;
             </button>
+            <button type="button" class="btn-secondary-lg" data-home-panel="video" id="hero-video-cta">
+              &#9654; Watch Video
+            </button>
             <button type="button" class="btn-secondary-lg" data-tab-target="model" id="hero-secondary-cta">
               Model &amp; Ethics
             </button>
@@ -111,48 +128,57 @@
           <p class="quiet-disclaimer" id="hero-disclaimer">Educational simulation &middot; Directional evidence-tiered weights &middot; Not a real lending tool</p>
         </div>
 
-        <!-- Compact Scenario Briefing + 2 Faction Dossiers -->
+        <!-- Right Column: 2-Mode Console Switcher (Scenario Dossiers | Uncut 16:9 Video Monitor) -->
         <div class="overview-scenario-col">
-          <div class="briefing-callout overview-briefing-card">
-            <p class="eyebrow" id="scenario-eyebrow">IS 201 &middot; CREDIT SCORING SCENARIO</p>
-            <h2 class="section-title overview-scenario-title" id="scenario-title">Evaluating Credit Applicants Using Artificial Intelligence</h2>
-            <p class="overview-lead" id="scenario-context">It is proposed that loan application and credit scoring be supported by artificial intelligence (AI). It helps lenders make faster, data-driven decisions while expanding access to credit for people with limited or no credit history. The AI system will analyze financial behavior through various data types and methods.</p>
+          <div class="overview-mode-bar" role="tablist" aria-label="Home panel view">
+            <button type="button" class="overview-mode-btn active" data-home-panel="scenario" id="home-mode-scenario">
+              &#9656; Scenario &amp; Stakeholders
+            </button>
+            <button type="button" class="overview-mode-btn" data-home-panel="video" id="home-mode-video">
+              &#9654; Presentation Video (10&ndash;12m)
+            </button>
+          </div>
 
-            <details class="stk-details briefing-more">
-              <summary><span class="disc-glyph"></span>Deeper context &amp; 4-stage pipeline</summary>
-              <div class="briefing-more-body">
-                <p class="overview-extended" id="scenario-extended-context"></p>
-                <div class="pipeline-mini-grid" id="scenario-pipeline-grid"></div>
+          <div class="home-subpanel active" id="home-subpanel-scenario">
+            <div class="briefing-callout overview-briefing-card">
+              <p class="eyebrow" id="scenario-eyebrow">IS 201 &middot; CREDIT SCORING SCENARIO</p>
+              <h2 class="section-title overview-scenario-title" id="scenario-title">Evaluating Credit Applicants Using Artificial Intelligence</h2>
+              <p class="overview-lead" id="scenario-context">It is proposed that loan application and credit scoring be supported by artificial intelligence (AI). It helps lenders make faster, data-driven decisions while expanding access to credit for people with limited or no credit history. The AI system will analyze financial behavior through various data types and methods.</p>
+
+              <details class="stk-details briefing-more">
+                <summary><span class="disc-glyph"></span>Deeper context &amp; 4-stage pipeline</summary>
+                <div class="briefing-more-body">
+                  <p class="overview-extended" id="scenario-extended-context"></p>
+                  <div class="pipeline-mini-grid" id="scenario-pipeline-grid"></div>
+                </div>
+              </details>
+            </div>
+
+            <div class="stakeholders-grid" id="stakeholders-grid"></div>
+          </div>
+
+          <div class="home-subpanel" id="home-subpanel-video">
+            <div class="console-frame home-video-console">
+              <div class="console-titlebar">
+                <span class="console-kicker" id="home-video-title">PRESENTATION &amp; DEMO WALKTHROUGH (10&ndash;12 MIN)</span>
+                <span class="console-tag" id="home-video-badge">PLACEHOLDER &middot; SUBWAY SURFERS</span>
               </div>
-            </details>
-          </div>
-
-          <div class="stakeholders-grid" id="stakeholders-grid"></div>
-        </div>
-      </div>
-
-      <!-- Embedded Presentation & Demo Video Console -->
-      <div class="console-frame home-video-console">
-        <div class="console-titlebar">
-          <span class="console-kicker" id="home-video-title">PRESENTATION &amp; DEMO WALKTHROUGH (10&ndash;12 MIN)</span>
-          <span class="console-tag" id="home-video-badge">PLACEHOLDER &middot; SUBWAY SURFERS</span>
-        </div>
-        <div class="video-console-grid">
-          <div class="video-embed-frame">
-            <iframe
-              id="home-video-iframe"
-              src="https://www.youtube.com/embed/i0M4ARe9v0Y?loop=1&amp;playlist=i0M4ARe9v0Y&amp;rel=0"
-              title="node_pool IS 201 Presentation and Simulator Walkthrough"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerpolicy="strict-origin-when-cross-origin"
-              allowfullscreen
-              loading="lazy"
-            ></iframe>
-          </div>
-          <div class="video-agenda-col">
-            <div class="codex-sublabel">WALKTHROUGH ORDER</div>
-            <div class="video-chapters-list" id="home-video-chapters"></div>
-            <p class="quiet-disclaimer compact-top" id="home-video-caption"></p>
+              <div class="video-console-body">
+                <div class="video-embed-frame">
+                  <iframe
+                    id="home-video-iframe"
+                    src="https://www.youtube.com/embed/i0M4ARe9v0Y?loop=1&amp;playlist=i0M4ARe9v0Y&amp;rel=0"
+                    title="node_pool IS 201 Presentation and Simulator Walkthrough"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen
+                    loading="lazy"
+                  ></iframe>
+                </div>
+                <div class="video-chapters-strip" id="home-video-chapters"></div>
+                <p class="quiet-disclaimer video-caption-line" id="home-video-caption"></p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -393,7 +419,7 @@
     </div>
   </footer>
 
-  <script src="content.js?v=6.4"></script>
-  <script src="app.js?v=6.4"></script>
+  <script src="content.js?v=6.5"></script>
+  <script src="app.js?v=6.5"></script>
 </body>
 </html>

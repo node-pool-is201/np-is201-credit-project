@@ -98,7 +98,7 @@ code {
 .header-inner {
   max-width: 1220px;
   margin: 0 auto;
-  padding: 0.65rem 1.5rem;
+  padding: 0.52rem 1.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -275,9 +275,16 @@ code {
   width: 100%;
   max-width: 1220px;
   margin: 0 auto;
-  padding: 1.65rem 1.5rem 2.5rem;
+  padding: 1.25rem 1.5rem 1.5rem;
   display: flex;
   flex-direction: column;
+}
+
+body:not(.full-page-mode) #panel-overview.active {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .tab-panel {
@@ -1825,7 +1832,7 @@ body.full-page-mode .section-next-bar {
   background: var(--bg-console);
   color: var(--ink-on-dark-muted);
   border-top: 2px solid var(--rule-heavy);
-  padding: 1.05rem 1.5rem;
+  padding: 0.8rem 1.5rem;
 }
 
 .footer-inner {
@@ -2596,19 +2603,44 @@ details[open] > summary .disc-glyph::before {
   margin: 0;
 }
 
-/* Home Roster & Embedded Presentation Video Console */
+/* Home Roster & Right-Column 2-Mode Console (Zero Cut Frames) */
+.hero-headline {
+  font-size: clamp(2.2rem, 3.85vw, 3.15rem);
+  margin: 0.2rem 0 0.9rem;
+}
+
+.hero-subtext {
+  font-size: 0.98rem;
+  margin: 0 0 1.15rem;
+}
+
+.hero-cta-row {
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.btn-action-lg {
+  padding: 0.65rem 1.15rem;
+  font-size: 0.84rem;
+}
+
+.btn-secondary-lg {
+  padding: 0.65rem 1rem;
+  font-size: 0.84rem;
+}
+
 .home-roster-box {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  margin-bottom: 0.75rem;
-  padding-top: 0.65rem;
+  gap: 0.3rem;
+  margin-bottom: 0.55rem;
+  padding-top: 0.55rem;
   border-top: 1px dashed var(--rule-mid);
 }
 
 .roster-kicker {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.05em;
   color: var(--ink-muted);
@@ -2617,34 +2649,88 @@ details[open] > summary .disc-glyph::before {
 .roster-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: 0.3rem;
 }
 
 .member-chip {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
   background: var(--bg-sheet);
   border: 1.5px solid var(--rule-heavy);
-  padding: 0.14rem 0.5rem;
+  padding: 0.12rem 0.45rem;
   color: var(--ink);
 }
 
-.home-video-console {
-  margin-top: 1.75rem;
+.overview-mode-bar {
+  display: inline-flex;
+  align-self: flex-start;
+  border: 2px solid var(--rule-heavy);
+  background: var(--bg-sheet);
+  box-shadow: 3px 3px 0 var(--rule-mid);
 }
 
-.video-console-grid {
-  display: grid;
-  grid-template-columns: 1.38fr 0.62fr;
-  gap: 1.15rem;
-  padding: 1rem 1.15rem;
-  align-items: center;
+.overview-mode-btn {
+  background: var(--bg-sheet);
+  border: none;
+  border-right: 1.5px solid var(--rule-heavy);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.38rem 0.8rem;
+  cursor: pointer;
+}
+
+.overview-mode-btn:last-child {
+  border-right: none;
+}
+
+.overview-mode-btn:hover {
+  background: var(--bg-recessed);
+  color: var(--ink);
+}
+
+.overview-mode-btn.active {
+  background: var(--ink);
+  color: var(--bg-highlight);
+}
+
+.home-subpanel {
+  display: none;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.home-subpanel.active {
+  display: flex;
+}
+
+body.full-page-mode .home-subpanel {
+  display: flex;
+  margin-bottom: 1rem;
+}
+
+body.full-page-mode .overview-mode-bar {
+  display: none;
+}
+
+.home-video-console {
+  margin-top: 0;
+}
+
+.video-console-body {
+  padding: 0.65rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
 }
 
 .video-embed-frame {
   position: relative;
   width: 100%;
+  max-width: 485px;
+  margin: 0 auto;
   aspect-ratio: 16 / 9;
   background: var(--bg-console);
   border: 2px solid var(--rule-heavy);
@@ -2658,38 +2744,27 @@ details[open] > summary .disc-glyph::before {
   border: 0;
 }
 
-.video-chapters-list {
+.video-chapters-strip {
   display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.32rem;
 }
 
-.video-chapter-row {
-  display: grid;
-  grid-template-columns: 34px 1fr;
-  gap: 0.4rem;
-  align-items: baseline;
+.video-chapter-pill {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
   background: var(--bg-canvas);
   border: 1px solid var(--rule-mid);
-  padding: 0.42rem 0.6rem;
-  font-size: 0.78rem;
-}
-
-.video-chapter-row strong {
-  display: block;
-  color: var(--ink);
-  font-size: 0.8rem;
-}
-
-.video-chapter-row p {
-  margin: 0.1rem 0 0;
-  font-size: 0.73rem;
-  line-height: 1.35;
+  padding: 0.1rem 0.42rem;
   color: var(--ink-secondary);
 }
 
-.compact-top {
-  margin-top: 0.55rem;
+.video-caption-line {
+  margin: 0;
+  text-align: center;
+  font-size: 0.68rem;
 }
 
 /* Page 4: References, AI Use & Member Contributions */
