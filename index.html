@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6.5" />
+  <link rel="stylesheet" href="styles.css?v=6.6" />
   <script>
     // Instant zero-latency tab switching from first paint (before external scripts finish loading)
     document.addEventListener("click", function (e) {
@@ -226,6 +226,9 @@
 
           <div class="indicators-ledger" id="consequence-indicators-container"></div>
 
+          <!-- Dynamic Ethical Impact Readout (Updates live on every choice: Who Gains, Who Loses, Value Trade-Off) -->
+          <div class="ethics-readout-box" id="live-ethics-readout" aria-live="polite"></div>
+
           <!-- Inline Math Trace Console (Opens when user clicks an indicator meter) -->
           <div class="formula-inspector-box hidden" id="formula-inspector-card"></div>
 
@@ -235,7 +238,7 @@
           <!-- Full Conditional Interaction Rules Drawer -->
           <details class="disclosure-drawer compact-drawer">
             <summary class="disclosure-summary">
-              <span><span class="disc-glyph"></span>Rule Triggers (<span id="triggered-count-badge">1 / 8 active</span>)</span>
+              <span><span class="disc-glyph"></span>Rule Triggers (<span id="triggered-count-badge">1 active &middot; 6 pairs</span>)</span>
               <span class="disclosure-hint">INT1&ndash;INT6 &middot; Test Rules</span>
             </summary>
             <div class="disclosure-body">
@@ -355,12 +358,14 @@
 
         <details class="disclosure-drawer">
           <summary class="disclosure-summary">
-            <span><span class="disc-glyph"></span>Key Assumptions, Scope Limits &amp; IS 201 Pillars</span>
-            <span class="disclosure-hint">5 Limits &middot; 6 Pillars</span>
+            <span><span class="disc-glyph"></span>Key Assumptions, Missing Perspectives &amp; IS 201 Pillars</span>
+            <span class="disclosure-hint">5 Limits &middot; 4 Missed Views &middot; 6 Pillars</span>
           </summary>
           <div class="disclosure-body">
             <h4 class="codex-sublabel">MODEL ASSUMPTIONS &amp; STRUCTURAL LIMITS</h4>
             <div class="assumptions-cards-grid" id="assumptions-cards-grid"></div>
+            <h4 class="codex-sublabel top-gap">WHOSE PERSPECTIVES THIS MODEL MAY MISS</h4>
+            <div class="assumptions-cards-grid" id="missing-perspectives-grid"></div>
             <h4 class="codex-sublabel top-gap">IS 201 COURSE PILLARS APPLIED</h4>
             <div class="concepts-grid" id="course-concepts-grid"></div>
           </div>
@@ -396,7 +401,7 @@
 
       <div class="codex-heading-row">
         <h3 class="mini-section-heading no-margin">CONSOLIDATED REFERENCES (APA FORMAT)</h3>
-        <span class="disclosure-hint" id="references-count-badge">28 Sources</span>
+        <span class="disclosure-hint" id="references-count-badge">33 Sources</span>
       </div>
       <div class="ref-filter-bar" id="references-filter-bar" role="group" aria-label="Filter references by topic"></div>
       <div class="ref-archive-list" id="references-archive-list"></div>
@@ -415,11 +420,12 @@
         <button type="button" class="footer-link-btn" data-tab-target="simulator">Simulator</button>
         <button type="button" class="footer-link-btn" data-tab-target="model">Model &amp; Ethics</button>
         <button type="button" class="footer-link-btn" data-tab-target="credits">References &amp; Credits</button>
+        <a href="https://github.com/node-pool-is201/np-is201-credit-project" target="_blank" rel="noopener noreferrer" class="footer-link-btn footer-ext-link" id="footer-repo-link">GitHub &#8599;</a>
       </div>
     </div>
   </footer>
 
-  <script src="content.js?v=6.5"></script>
-  <script src="app.js?v=6.5"></script>
+  <script src="content.js?v=6.6"></script>
+  <script src="app.js?v=6.6"></script>
 </body>
 </html>

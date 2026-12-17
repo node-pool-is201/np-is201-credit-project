@@ -89,10 +89,13 @@ function runRubricStage() {
     if (!Array.isArray(v.options) || v.options.length < 2) {
       fail(`Decision variable "${v.id}" must provide at least 2 meaningful discrete options`);
     }
+    if (!Array.isArray(v.courseConcepts) || v.courseConcepts.length === 0) {
+      fail(`Decision variable "${v.id}" must list IS 201 courseConcepts`);
+    }
     validOptionsByVar[v.id] = new Set();
     for (const opt of v.options) {
-      if (!opt.id || !opt.explanation || !opt.weights) {
-        fail(`Option "${opt.id}" on variable "${v.id}" missing id, explanation, or weights`);
+      if (!opt.id || !opt.explanation || !opt.weights || !opt.tierLabel) {
+        fail(`Option "${opt.id}" on variable "${v.id}" missing id, tierLabel, explanation, or weights`);
       }
       validOptionsByVar[v.id].add(opt.id);
     }
@@ -201,11 +204,22 @@ function runRubricStage() {
   if (!Array.isArray(data.scenario?.stakeholders) || data.scenario.stakeholders.length < 2) {
     fail("Scenario must define at least 2 affected stakeholder groups");
   }
-  if (!Array.isArray(data.modelAndEthics?.references) || data.modelAndEthics.references.length < 10) {
-    fail("Model & Ethics must include consolidated APA references");
+  if (!Array.isArray(data.interactionFamilies) || data.interactionFamilies.length < 4) {
+    fail("Interaction families codex metadata missing");
+  }
+  for (const fam of data.interactionFamilies) {
+    if (!Array.isArray(fam.courseConcepts) || fam.courseConcepts.length === 0 || !fam.weightBasis) {
+      fail(`Interaction family "${fam.code}" missing courseConcepts or weightBasis`);
+    }
+  }
+  if (!Array.isArray(data.modelAndEthics?.missingPerspectives) || data.modelAndEthics.missingPerspectives.length < 3) {
+    fail("Model & Ethics must document whose perspectives the model may miss");
+  }
+  if (!Array.isArray(data.modelAndEthics?.references) || data.modelAndEthics.references.length < 30) {
+    fail("Model & Ethics must include consolidated APA references (>= 30 sources)");
   }
   pass(
-    `${data.scenario.stakeholders.length} stakeholders, model transparency tables, and ${data.modelAndEthics.references.length} APA references verified`
+    `${data.scenario.stakeholders.length} stakeholders, ${data.modelAndEthics.missingPerspectives.length} missing-perspective dossiers, and ${data.modelAndEthics.references.length} APA references verified`
   );
 }
 
@@ -265,7 +279,14 @@ function runSimulationStage() {
     if (!fired) {
       fail(`Interaction "${rule.id}" failed to trigger when applying its own demoValues!`);
     }
-    pass(`Rule [Test] trigger verified: "${rule.code}: ${rule.name}"`);
+    if (res.activeRules.length !== 1) {
+      fail(
+        `Interaction "${rule.id}" demoValues triggered multiple rules (${res.activeRules
+          .map((r) => r.code)
+          .join(", ")}) instead of isolating ${rule.code}`
+      );
+    }
+    pass(`Rule [Test] isolated trigger verified: "${rule.code}: ${rule.name}"`);
   }
 }
 

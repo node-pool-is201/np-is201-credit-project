@@ -14,6 +14,7 @@ window.SITE_CONTENT = {
     "brandTagline": "AI Credit Scoring Ethics Simulator",
     "courseBadge": "IS 201",
     "submissionNote": "Educational Ethics Simulator · V6 Rule-Based Model",
+    "repoUrl": "https://github.com/node-pool-is201/np-is201-credit-project",
     "footerDisclaimer": "Built by node_pool for IS 201. Score effects are illustrative trade-off weights grounded in directional legal and empirical evidence—not real-world credit predictions.",
     "members": [
       "Ronnel Cabarles",
@@ -231,6 +232,11 @@ window.SITE_CONTENT = {
       "code": "V1",
       "name": "Data Sources",
       "shortTension": "Inclusion vs. Privacy",
+      "courseConcepts": [
+        "Equity & Social Justice",
+        "Privacy, Data & Digital Rights",
+        "Cybersecurity"
+      ],
       "tableHeading": "V1. Data Sources (Data Used to Score Applicants)\n\nV1.a: Credit-bureau history only (Traditional)\nV1.b: Bureau + consented cash-flow data (e-wallet, bank, utility bills)\nV1.c: Bureau + broad digital footprint (device, app, phone metadata, contact list)",
       "summary": "Controls what data the AI model uses to score loan applicants.",
       "optionsText": "• Bureau Only — Uses only formal credit bureau records (e.g., CIC). Excludes borrowers without credit history.\n• Bureau + Consent Cash-Flow — Adds rent, utility, bank, and e-wallet transaction data with explicit applicant consent.\n• Full Digital Footprint — Scrapes social media, device metadata, app logs, and contact lists without restriction.",
@@ -265,6 +271,7 @@ window.SITE_CONTENT = {
           "optionSummary": "Uses only formal credit bureau records (e.g., CIC). Excludes borrowers without credit history.",
           "fullLabel": "Credit-bureau history only (Traditional)",
           "ruleTag": "R1(A), R5(A), R12(B)",
+          "tierLabel": "Tier A/B · Law & Empirical",
           "explanation": "Using a traditional credit-history data source respects privacy and is easier to secure; however, it excludes thin-file applicants.",
           "weights": {
             "access": -15,
@@ -286,6 +293,7 @@ window.SITE_CONTENT = {
           "optionSummary": "Adds rent, utility, bank, and e-wallet transaction data with explicit applicant consent.",
           "fullLabel": "Bureau + consented cash-flow data (e-wallet, bank, utility bills)",
           "ruleTag": "R1(B), R5(C), R12(B), R16(C), R21(C)",
+          "tierLabel": "Tier B/C · Empirical & Cost",
           "explanation": "Consented information such as submitting cash-flow data makes applications more accessible and provides a fairer basis of evaluation; however, this means handling more sensitive data.",
           "weights": {
             "access": 10,
@@ -307,6 +315,7 @@ window.SITE_CONTENT = {
           "optionSummary": "Scrapes social media, device metadata, app logs, and contact lists without restriction.",
           "fullLabel": "Bureau + broad digital footprint (device, app, phone metadata, contact list)",
           "ruleTag": "R1(A), R5(C), R12(A), R16(C), R21(B)",
+          "tierLabel": "Tier A/B/C · Law, Empirical & Cost",
           "explanation": "Broad digital footprint scraping means that more people can be considered; however, it greatly puts people's privacy and security at risk.",
           "weights": {
             "access": 15,
@@ -326,6 +335,12 @@ window.SITE_CONTENT = {
       "code": "V2",
       "name": "Model Architecture",
       "shortTension": "Explainability vs. Power",
+      "courseConcepts": [
+        "Technology Governance & Responsible Innovation",
+        "AI & Ethical Frameworks",
+        "Computing & Sustainability",
+        "Equity & Social Justice"
+      ],
       "tableHeading": "V2. Model Architecture (Model Type)\n\nV2.a: Transparent scorecard\nV2.b: Gradient-boosted trees + post-hoc explanations (SHAP/counterfactuals)\nV2.c: Deep neural network (black box)",
       "summary": "Controls the complexity and interpretability of the AI model evaluating loan applications.",
       "optionsText": "• Transparent Scorecard — Uses simple, readable weights so every factor in a credit decision can be directly traced.\n• Gradient-Boosted Trees + Post-Hoc Explanations — Captures non-linear patterns for higher accuracy and appends approximate explanations (SHAP/counterfactuals).\n• Deep Neural Network (Black Box) — Maximizes predictive flexibility at the cost of opacity, wider subgroup disparities, and higher compute energy.",
@@ -356,6 +371,7 @@ window.SITE_CONTENT = {
           "optionSummary": "Uses simple, readable weights so every factor in a credit decision can be directly traced.",
           "fullLabel": "Transparent scorecard",
           "ruleTag": "R8(A), R19(C)",
+          "tierLabel": "Tier A/C · Law & Cost Assumption",
           "explanation": "Offers the highest transparency and moderate computing benefits, but raises privacy concerns because full disclosure of scoring criteria and information could expose decision-making patterns.",
           "weights": {
             "access": 0,
@@ -377,6 +393,7 @@ window.SITE_CONTENT = {
           "optionSummary": "Captures non-linear patterns for higher accuracy and appends approximate explanations (SHAP/counterfactuals).",
           "fullLabel": "Gradient-boosted trees + post-hoc explanations (SHAP/counterfactuals)",
           "ruleTag": "R6(A), R8(A), R22(B)",
+          "tierLabel": "Tier A/B · Law & Empirical",
           "explanation": "Provides a balanced approach, offering moderate viability benefits while maintaining relatively manageable transparency and privacy trade-offs.",
           "weights": {
             "access": 0,
@@ -398,6 +415,7 @@ window.SITE_CONTENT = {
           "optionSummary": "Maximizes predictive flexibility at the cost of opacity, wider subgroup disparities, and higher compute energy.",
           "fullLabel": "Deep neural network (black box)",
           "ruleTag": "R6(A), R8(A), R19(C), R22(C)",
+          "tierLabel": "Tier A/C · Law & Cost Assumption",
           "explanation": "Black box method offers the most viability, but sacrifices compute requirements and highly diminishes transparency due to the nature of the method.",
           "weights": {
             "access": 0,
@@ -417,6 +435,11 @@ window.SITE_CONTENT = {
       "code": "V3",
       "name": "Human Oversight & Appeals",
       "shortTension": "Automation vs. Due Process",
+      "courseConcepts": [
+        "Technology Governance & Responsible Innovation",
+        "AI & Ethical Frameworks",
+        "Equity & Social Justice"
+      ],
       "tableHeading": "V3. Human Oversight & Appeals (Human Review)\n\nV3.a: None, fully automated\nV3.b: Review borderline and thin-file declines\nV3.c: Review every decline, with an appeal channel",
       "summary": "Controls how much meaningful human review and dispute redress is built into automated credit decisions.",
       "optionsText": "• None (Fully Automated) — AI approves or denies applications automatically with no human intervention.\n• Review Borderline & Thin-File Declines — Human officers re-evaluate close calls and thin-file rejections to catch strengths missing from bureau records.\n• Review Every Decline + Appeal Channel — Mandatory human review for every rejection paired with a formal borrower dispute process.",
@@ -446,7 +469,8 @@ window.SITE_CONTENT = {
           "optionSummary": "AI approves or denies applications automatically with no human intervention.",
           "fullLabel": "None, fully automated",
           "ruleTag": "R10(A), R24(C)",
-          "explanation": "Fully automated decisions reduce operational costs and avoid human access to sensitive applicant information. However, the lack of human oversight limits transparency due to overreliance on the system.",
+          "tierLabel": "Tier A/C · Law & Cost Assumption",
+          "explanation": "Fully automated decisions reduce operational costs and avoid human access to sensitive applicant information. However, the lack of human oversight limits transparency due to overreliance on the system. While staffing overhead drops, unmitigated high-risk AI liability and error exposure leave net Lender Viability slightly negative (-4).",
           "weights": {
             "access": 0,
             "fairness": 0,
@@ -467,6 +491,7 @@ window.SITE_CONTENT = {
           "optionSummary": "Human officers re-evaluate close calls and thin-file rejections to catch strengths missing from bureau records.",
           "fullLabel": "Review borderline and thin-file declines",
           "ruleTag": "R3(C), R10(A), R24(C)",
+          "tierLabel": "Tier A/C · Law & Cost Assumption",
           "explanation": "Reviewing borderline cases and thin-file declines improves accessibility and provides opportunities to correct potentially unfair decisions.",
           "weights": {
             "access": 5,
@@ -488,6 +513,7 @@ window.SITE_CONTENT = {
           "optionSummary": "Mandatory human review for every rejection paired with a formal borrower dispute process.",
           "fullLabel": "Review every decline, with an appeal channel",
           "ruleTag": "R3(C), R10(A), R24(C)",
+          "tierLabel": "Tier A/C · Law & Cost Assumption",
           "explanation": "Reviewing every decline and providing an appeal channel offers the greatest transparency and opportunity to challenge potentially unfair decisions. However, it creates the highest operational cost by adding more workload.",
           "weights": {
             "access": 5,
@@ -507,6 +533,11 @@ window.SITE_CONTENT = {
       "code": "V4",
       "name": "Fairness Auditing",
       "shortTension": "Parity vs. Audit Cost",
+      "courseConcepts": [
+        "Equity & Social Justice",
+        "Technology Governance & Responsible Innovation",
+        "AI & Ethical Frameworks"
+      ],
       "tableHeading": "V4. Fairness Auditing\n\nV4.a: No audit, single cut-off\nV4.b: Periodic subgroup audit\nV4.c: Audit with corrective action (data fixes, threshold changes, retraining)",
       "summary": "Controls whether the lender monitors and corrects demographic and thin-file disparities in approval outcomes.",
       "optionsText": "• No Audit (Single Cut-Off) — Applies one uniform approval threshold without testing for subgroup bias.\n• Periodic Subgroup Audit — Regularly measures approval and accuracy gaps across groups (age, sex, income, thin vs. thick file) without modifying the model.\n• Audit + Corrective Action — Pairs ongoing bias audits with data fixes, threshold changes, and retraining to narrow disparities.",
@@ -538,7 +569,8 @@ window.SITE_CONTENT = {
           "optionSummary": "Applies one uniform approval threshold without testing for subgroup bias.",
           "fullLabel": "No audit, single cut-off",
           "ruleTag": "R24(C)",
-          "explanation": "Having no fairness audit and relying on a single cut-off makes the assessment process simpler and less costly. However, it does not identify potential biases or discrimination.",
+          "tierLabel": "Tier C · Operational Assumption",
+          "explanation": "Having no fairness audit and relying on a single cut-off makes the assessment process simpler and less costly. However, it does not identify potential biases or discrimination. While audit costs are avoided, unmitigated discrimination and regulatory fine exposure leave net Lender Viability slightly negative (-2).",
           "weights": {
             "access": 0,
             "fairness": 0,
@@ -559,6 +591,7 @@ window.SITE_CONTENT = {
           "optionSummary": "Regularly measures approval and accuracy gaps across groups (age, sex, income, thin vs. thick file) without modifying the model.",
           "fullLabel": "Periodic subgroup audit",
           "ruleTag": "R7(A), R11(B), R24(C)",
+          "tierLabel": "Tier A/B/C · Law, Empirical & Cost",
           "explanation": "Conducting periodic subgroup audits helps identify disparities in credit approval outcomes among different groups of applicants.",
           "weights": {
             "access": 0,
@@ -580,6 +613,7 @@ window.SITE_CONTENT = {
           "optionSummary": "Pairs ongoing bias audits with data fixes, threshold changes, and retraining to narrow disparities.",
           "fullLabel": "Audit with corrective action (data fixes, threshold changes, retraining)",
           "ruleTag": "R4(B), R7(B), R11(B), R24(C)",
+          "tierLabel": "Tier B/C · Empirical & Cost",
           "explanation": "Conducting fairness audits with corrective actions helps address identified biases through data improvements, threshold adjustments, and model retraining. However, implementing these corrections requires greater computing resources, operational effort, and financial investment.",
           "weights": {
             "access": 5,
@@ -599,6 +633,11 @@ window.SITE_CONTENT = {
       "code": "V5",
       "name": "Explanation to Applicants",
       "shortTension": "IP Secrecy vs. Contestability",
+      "courseConcepts": [
+        "Technology Governance & Responsible Innovation",
+        "Privacy, Data & Digital Rights",
+        "Ethical Frameworks & Professional Responsibility"
+      ],
       "tableHeading": "V5. Explanation to Applicants\n\nV5.a: Decision only (approve/deny)\nV5.b: Generic reason codes\nV5.c: Specific principal reasons plus how to contest and improve",
       "summary": "Controls how much clear, actionable information applicants receive about why they were approved or denied.",
       "optionsText": "• Decision Only — Issues only an approve or deny outcome with no stated reasons.\n• Generic Reason Codes — Provides broad, standardized denial categories without applicant-specific details.\n• Specific Principal Reasons + How to Contest — Lists the main factors behind the decision along with clear steps to dispute errors or improve credit standing.",
@@ -622,12 +661,13 @@ window.SITE_CONTENT = {
         {
           "id": "V5.a",
           "letter": "a",
-          "switchLabel": "Score Only",
+          "switchLabel": "Decision Only",
           "shortLabel": "Decision Only",
           "title": "Decision Only",
           "optionSummary": "Issues only an approve or deny outcome with no stated reasons.",
           "fullLabel": "Decision only (approve/deny)",
           "ruleTag": "R9(A), R14(B), R24(C)",
+          "tierLabel": "Tier A/B/C · Law, Empirical & Cost",
           "explanation": "Providing applicants with only an approval or rejection decision keeps the process simple and requires minimal resources. However, it offers little transparency because applicants are not informed of the reasons behind the decision.",
           "weights": {
             "access": 0,
@@ -649,6 +689,7 @@ window.SITE_CONTENT = {
           "optionSummary": "Provides broad, standardized denial categories without applicant-specific details.",
           "fullLabel": "Generic reason codes",
           "ruleTag": "R24(C)",
+          "tierLabel": "Tier C · Operational Assumption",
           "explanation": "Providing generic reason codes gives applicants a basic explanation of why their loan application was rejected without revealing too much information about the credit assessment system. However, these explanations may be too broad to help applicants understand their specific case.",
           "weights": {
             "access": 0,
@@ -670,6 +711,7 @@ window.SITE_CONTENT = {
           "optionSummary": "Lists the main factors behind the decision along with clear steps to dispute errors or improve credit standing.",
           "fullLabel": "Specific principal reasons plus how to contest and improve",
           "ruleTag": "R9(A), R14(B), R18(C), R24(C)",
+          "tierLabel": "Tier A/B/C · Law, Empirical & Cost",
           "explanation": "Providing specific reasons for credit decisions, along with clear instructions on how to contest a rejection, promotes transparency and accountability. However, preparing detailed explanations and appeal procedures requires additional operational resources.",
           "weights": {
             "access": 0,
@@ -689,6 +731,11 @@ window.SITE_CONTENT = {
       "code": "V6",
       "name": "Data Governance",
       "shortTension": "Retention vs. Breach Defense",
+      "courseConcepts": [
+        "Privacy, Data & Digital Rights",
+        "Cybersecurity",
+        "Technology Governance & Responsible Innovation"
+      ],
       "tableHeading": "V6. Data Governance (Privacy & Security Practice)\n\nV6.a: Broad collection, indefinite retention, baseline security\nV6.b: Minimization, purpose limits, retention schedule\nV6.c: V6.b + privacy-by-design security (encryption, access control, PIA, breach drills)",
       "summary": "Controls how applicant personal data is limited, retained, and protected across its lifecycle.",
       "optionsText": "• Broad Collection & Indefinite Retention — Keeps expansive applicant data indefinitely under minimal baseline security controls.\n• Minimization, Purpose Limits & Retention Schedule — Collects only necessary data for stated purposes and deletes records on a fixed schedule.\n• Privacy-by-Design Security — Adds encryption, strict access segmentation, privacy impact assessments (PIAs), and breach drills on top of minimization.",
@@ -715,6 +762,7 @@ window.SITE_CONTENT = {
           "optionSummary": "Keeps expansive applicant data indefinitely under minimal baseline security controls.",
           "fullLabel": "Broad collection, indefinite retention, baseline security",
           "ruleTag": "R13(A), R15(A), R24(C)",
+          "tierLabel": "Tier A/C · Law & Cost Assumption",
           "explanation": "These measures allow credit providers to gather and store applicant information with minimal restrictions and lower initial operational costs. However, retaining excessive personal data increases the risk of privacy violations, unauthorized access, and data breaches due to insufficient protection.",
           "weights": {
             "access": 0,
@@ -736,6 +784,7 @@ window.SITE_CONTENT = {
           "optionSummary": "Collects only necessary data for stated purposes and deletes records on a fixed schedule.",
           "fullLabel": "Minimization, purpose limits, retention schedule",
           "ruleTag": "R13(B), R15(A), R24(C)",
+          "tierLabel": "Tier A/B/C · Law, Empirical & Cost",
           "explanation": "Implementing data minimization, purpose limitations, and defined retention schedules ensures that only necessary applicant information is collected and stored for legitimate purposes.",
           "weights": {
             "access": 0,
@@ -757,6 +806,7 @@ window.SITE_CONTENT = {
           "optionSummary": "Adds encryption, strict access segmentation, privacy impact assessments (PIAs), and breach drills on top of minimization.",
           "fullLabel": "V6.b + privacy-by-design security (encryption, access control, PIA, breach drills)",
           "ruleTag": "R13(B), R15(A), R24(C)",
+          "tierLabel": "Tier A/B/C · Law, Empirical & Cost",
           "explanation": "Combining data minimization and retention limits with privacy-by-design security measures provides the strongest protection. However, implementing and maintaining these comprehensive security measures requires greater financial investment, technical expertise, and ongoing operational resources.",
           "weights": {
             "access": 0,
@@ -776,6 +826,11 @@ window.SITE_CONTENT = {
       "code": "V7",
       "name": "Cloud & Retraining",
       "shortTension": "Model Freshness vs. Carbon",
+      "courseConcepts": [
+        "Computing & Sustainability",
+        "Technology Governance & Responsible Innovation",
+        "Privacy, Data & Digital Rights"
+      ],
       "tableHeading": "V7. Cloud Infrastructure, Retraining & Hosting\n\nV7.a: Continuous retraining on dedicated GPU cluster (Standard grid)\nV7.b: Quarterly retraining on shared cloud (Neutral reference)\nV7.c: Annual retraining with efficient model & renewable/energy-efficient hosting",
       "summary": "Controls how frequently the AI model is retrained and the energy intensity of its hosting infrastructure.",
       "optionsText": "• Continuous Retraining (Dedicated GPUs) — Constantly retrains on dedicated standard-grid GPU clusters for maximum model freshness.\n• Quarterly Retraining (Shared Cloud) — Retrains every quarter on shared cloud infrastructure as a balanced reference baseline.\n• Annual Retraining (Efficient / Renewable Hosting) — Retrains annually using efficient models on renewable or energy-efficient cloud infrastructure.",
@@ -802,6 +857,7 @@ window.SITE_CONTENT = {
           "optionSummary": "Constantly retrains on dedicated standard-grid GPU clusters for maximum model freshness.",
           "fullLabel": "Continuous retraining on dedicated GPU cluster (Standard grid)",
           "ruleTag": "R20(B), R24(C)",
+          "tierLabel": "Tier B/C · Empirical & Cost",
           "explanation": "This approach consumes significant computing power and energy, increasing environmental impact and operational demands, although it can improve long-term viability through more frequent model updates.",
           "weights": {
             "access": 0,
@@ -823,6 +879,7 @@ window.SITE_CONTENT = {
           "optionSummary": "Retrains every quarter on shared cloud infrastructure as a balanced reference baseline.",
           "fullLabel": "Quarterly retraining on shared cloud (Neutral reference)",
           "ruleTag": "Reference",
+          "tierLabel": "Neutral Reference",
           "explanation": "Quarterly retraining on shared cloud infrastructure provides a balanced approach. However, it may offer less flexibility in processing demands and model updates compared to dedicated infrastructure or more optimized hosting solutions.",
           "weights": {
             "access": 0,
@@ -844,6 +901,7 @@ window.SITE_CONTENT = {
           "optionSummary": "Retrains annually using efficient models on renewable or energy-efficient cloud infrastructure.",
           "fullLabel": "Annual retraining with efficient model & renewable/energy-efficient hosting",
           "ruleTag": "R20(B), R24(C)",
+          "tierLabel": "Tier B/C · Empirical & Cost",
           "explanation": "Less frequent retraining reduces environmental impact, but may cause the model to become outdated as applicant behavior and economic conditions change, potentially affecting prediction accuracy and long-term financial viability.",
           "weights": {
             "access": 0,
@@ -863,12 +921,17 @@ window.SITE_CONTENT = {
       "code": "V8",
       "name": "Loan Terms & Collections",
       "shortTension": "Short-Run Yield vs. Wellbeing",
+      "courseConcepts": [
+        "Equity & Social Justice",
+        "Ethical Frameworks & Consumer Protection",
+        "Technology Governance & Responsible Innovation"
+      ],
       "tableHeading": "V8. Loan Terms & Collections (For First-Time Borrowers)\n\nV8.a: Risk-based pricing, standard limits\nV8.b: Small starter loans, affordability check, step-up limits, fair collection\nV8.c: High limits and rates, aggressive automated collection",
       "summary": "Controls loan limits, interest pricing, affordability checks, and debt collection practices for first-time borrowers.",
       "optionsText": "• Risk-Based Pricing (Standard Limits) — Sets interest rates to match assessed risk using standard loan sizes.\n• Starter Loans + Affordability Check — Offers small, step-up starter loans vetted by debt-to-income affordability checks with humane collection.\n• High Limits, High Rates & Aggressive Collection — Pushes large, high-rate loans backed by aggressive, automated collection tactics.",
       "whyItMatters": "Unscored borrowers face ~22–26% delinquency versus ~12% for scored borrowers (Brevoort et al., 2016). Reported starter loans build credit safely, while predatory pricing and debt-shaming violate RA 11765 (Sec. 8), BSP Circular 1160, and the 2026 DICT–NPC–SEC advisory.",
       "ethicalTension": "Short-Run Lender Revenue vs. Borrower Financial Wellbeing & Fair Treatment",
-      "description": "Sets the loan pricing, credit limits, debt-to-income affordability checks, and collection practices applied to first-time and thin-file borrowers. Serves as the primary lever protecting borrower financial capacity and debt sustainability—contrasting credit-building starter loans with predatory high-rate, harassment-driven lending (RA 11765, Sec. 8; BSP Circular 1160; DICT, NPC & SEC, 2026; Brevoort et al., 2016; CFPB, 2026, 12 CFR § 1026.43(c)).",
+      "description": "Sets the loan pricing, credit limits, debt-to-income affordability checks, and collection practices applied to first-time and thin-file borrowers. Serves as the primary lever protecting borrower financial capacity and debt sustainability—contrasting credit-building starter loans with predatory high-rate, harassment-driven lending (RA 11765, Sec. 8; BSP Circular 1160; DICT, NPC & SEC, 2026; Brevoort et al., 2016; CFPB, 12 CFR § 1026.43(c)).",
       "directionOfEffect": "V8.a (Risk-based pricing):\n~ Baseline, ↑ Viability\n\nV8.b (Starter loans + affordability check):\n↑ Access, ↑↑ Wellbeing, ↓ Viability\n\nV8.c (High limits/rates + aggressive collection):\n↑ Access, ↓↓ Wellbeing, ↑ Viability",
       "numericalWeightsText": "V8.a [R23(C)]:\nI1 Access 0, I2 Fairness 0, I3 Transparency 0, I4 Privacy 0, I5 Security 0, I6 Wellbeing 0, I7 Computing 0, I8 Viability +5\n\nV8.b [R2(B), R17(A), R23(C)]:\nI1 Access +10, I2 Fairness 0, I3 Transparency 0, I4 Privacy 0, I5 Security 0, I6 Wellbeing +15, I7 Computing 0, I8 Viability -5\n\nV8.c [R2(C), R17(A), R23(C)]:\nI1 Access +5, I2 Fairness 0, I3 Transparency 0, I4 Privacy 0, I5 Security 0, I6 Wellbeing -20, I7 Computing 0, I8 Viability +10",
       "explanationPerOptionText": "V8.a: Allows credit providers to adjust interest rates according to borrowers' assessed creditworthiness while maintaining manageable lending risks.\nV8.b: Offering starter conditions allows first-time borrowers to build their credit history while maintaining manageable repayment obligations. However, providing smaller initial loans and conducting additional affordability assessments may limit immediate lending profits and increase operational costs for credit providers.\nV8.c: Offering high loan limits and interest rates with aggressive automated collection practices can increase lending opportunities and generate higher revenue for credit providers. However, this approach may expose first-time borrowers to excessive debt, financial stress, and unfair collection practices, potentially damaging borrower wellbeing and trust in lending institutions.",
@@ -879,7 +942,7 @@ window.SITE_CONTENT = {
         "BSP Circular No. 1160 (2022), Financial Consumer Protection Regulations",
         "DICT, NPC & SEC (2026), Public Advisory on Online Lending Platforms, pp. 1, 3",
         "Brevoort et al. (2016), Credit Invisibles and the Unscored, Cityscape, pp. 12, 26–27",
-        "CFPB (2026), Regulation Z, 12 C.F.R. § 1026.43(c) (Ability-to-Repay / DTI)"
+        "CFPB, Regulation Z, 12 C.F.R. § 1026.43(c) (Ability-to-Repay / DTI)"
       ],
       "options": [
         {
@@ -891,6 +954,7 @@ window.SITE_CONTENT = {
           "optionSummary": "Sets interest rates to match assessed risk using standard loan sizes.",
           "fullLabel": "Risk-based pricing, standard limits",
           "ruleTag": "R23(C)",
+          "tierLabel": "Tier C · Operational Assumption",
           "explanation": "Allows credit providers to adjust interest rates according to borrowers' assessed creditworthiness while maintaining manageable lending risks.",
           "weights": {
             "access": 0,
@@ -912,6 +976,7 @@ window.SITE_CONTENT = {
           "optionSummary": "Offers small, step-up starter loans vetted by debt-to-income affordability checks with humane collection.",
           "fullLabel": "Small starter loans, affordability check, step-up limits, fair collection",
           "ruleTag": "R2(B), R17(A), R23(C)",
+          "tierLabel": "Tier A/B/C · Law, Empirical & Cost",
           "explanation": "Offering starter conditions allows first-time borrowers to build their credit history while maintaining manageable repayment obligations. However, providing smaller initial loans and conducting additional affordability assessments may limit immediate lending profits and increase operational costs for credit providers.",
           "weights": {
             "access": 10,
@@ -933,6 +998,7 @@ window.SITE_CONTENT = {
           "optionSummary": "Pushes large, high-rate loans backed by aggressive, automated collection tactics.",
           "fullLabel": "High limits and rates, aggressive automated collection",
           "ruleTag": "R2(C), R17(A), R23(C)",
+          "tierLabel": "Tier A/C · Law & Cost Assumption",
           "explanation": "Offering high loan limits and interest rates with aggressive automated collection practices can increase lending opportunities and generate higher revenue for credit providers. However, this approach may expose first-time borrowers to excessive debt, financial stress, and unfair collection practices, potentially damaging borrower wellbeing and trust in lending institutions.",
           "weights": {
             "access": 5,
@@ -1366,7 +1432,7 @@ window.SITE_CONTENT = {
       "demoValues": {
         "v1": "V1.b",
         "v2": "V2.c",
-        "v3": "V3.b",
+        "v3": "V3.a",
         "v4": "V4.b",
         "v5": "V5.b",
         "v6": "V6.b",
@@ -1380,6 +1446,11 @@ window.SITE_CONTENT = {
       "code": "INT1",
       "shortTitle": "Model × Explanations (V2 × V5)",
       "deltaBadge": "-10 / +5 Transparency",
+      "courseConcepts": [
+        "Technology Governance & Responsible Innovation",
+        "AI & Ethical Frameworks"
+      ],
+      "weightBasis": "Tier B/A interaction calibration (-10 penalty for unfaithful post-hoc notices under Reg B / CFPB 2022-03; +5 synergy for directly traceable scorecard reasons).",
       "tableHeading": "INT1. Model Architecture × Explanation (V2 × V5)\n\nINT1a: V2.c (Deep NN) + V5.c (Detailed reasons)\nINT1b: V2.a (Scorecard) + V5.c (Detailed reasons)",
       "summary": "Controls whether detailed denial reasons faithfully match the model's actual decision logic.",
       "triggerConditions": "• INT1a (Deep NN + Detailed Reasons) — Adds -10 Transparency penalty for unfaithful post-hoc reasons.\n• INT1b (Scorecard + Detailed Reasons) — Adds +5 Transparency bonus for directly traceable reasons.",
@@ -1401,6 +1472,11 @@ window.SITE_CONTENT = {
       "code": "INT2",
       "shortTitle": "Model × Human Review (V2 × V3)",
       "deltaBadge": "-10 Transparency",
+      "courseConcepts": [
+        "Technology Governance & Responsible Innovation",
+        "AI & Ethical Frameworks"
+      ],
+      "weightBasis": "Tier B interaction calibration (-10 Transparency penalty capturing human automation bias under EU AI Act Art. 14(4)(b) and Green & Chen, 2019).",
       "tableHeading": "INT2. Model Architecture × Human Review (V2 × V3)\n\nCondition: V2.c (Deep NN) + (V3.b or V3.c Human review)",
       "summary": "Captures how black-box model opacity undermines meaningful human oversight.",
       "triggerConditions": "• INT2 (Deep NN + Any Human Review) — Adds -10 Transparency penalty due to automation bias.",
@@ -1421,6 +1497,11 @@ window.SITE_CONTENT = {
       "code": "INT3",
       "shortTitle": "Data × Fairness Audits (V1 × V4)",
       "deltaBadge": "-10 / +5 Fairness",
+      "courseConcepts": [
+        "Equity & Social Justice",
+        "AI & Ethical Frameworks"
+      ],
+      "weightBasis": "Tier B interaction calibration (-10 Fairness penalty for unchecked metadata proxies; +5 Fairness synergy for precision-gap closure on thin files).",
       "tableHeading": "INT3. Data Sources × Fairness Auditing (V1 × V4)\n\nINT3a: V1.c (Broad digital footprint) + V4.a (No audit)\nINT3b: (V1.b or V1.c) + V4.c (Corrective audit)",
       "summary": "Captures how bias auditing determines whether alternative data narrows or worsens group disparities.",
       "triggerConditions": "• INT3a (Full Footprint + No Audit) — Adds -10 Fairness penalty as proxy variables run unchecked.\n• INT3b (Cash-Flow or Footprint + Corrective Audit) — Adds +5 Fairness bonus by closing thin-file precision gaps.",
@@ -1443,6 +1524,11 @@ window.SITE_CONTENT = {
       "code": "INT4",
       "shortTitle": "Data × Governance (V1 × V6)",
       "deltaBadge": "-10 Priv · -10 Sec",
+      "courseConcepts": [
+        "Privacy, Data & Digital Rights",
+        "Cybersecurity"
+      ],
+      "weightBasis": "Tier B/A compounded-risk calibration (-10 Privacy and -10 Security for indefinite storage of broad footprints under RA 10173 Sec. 11(e)/20(a) & GAO Equifax findings).",
       "tableHeading": "INT4. Data Sources × Data Governance (V1 × V6)\n\nCondition: V1.c (Broad digital footprint) + V6.a (Indefinite retention / weak security)",
       "summary": "Captures compounded breach and compliance harm when broad personal data is poorly governed.",
       "triggerConditions": "• INT4 (Full Footprint + Indefinite Retention / Baseline Security) — Adds -10 Privacy and -10 Security penalties.",
@@ -1463,6 +1549,12 @@ window.SITE_CONTENT = {
       "code": "INT5",
       "shortTitle": "Data × Collections (V1 × V8)",
       "deltaBadge": "-10 Priv · -15 Well · -15 Viab",
+      "courseConcepts": [
+        "Privacy, Data & Digital Rights",
+        "Ethical Frameworks & Consumer Protection",
+        "Technology Governance & Responsible Innovation"
+      ],
+      "weightBasis": "Tier A statutory-sanction calibration (-10 Privacy, -15 Wellbeing, and -15 Lender Viability reflecting debt-shaming bans and license-revocation risk under RA 11765 & DICT–NPC–SEC 2026).",
       "tableHeading": "INT5. Data Sources × Loan Terms & Collections (V1 × V8)\n\nCondition: V1.c (Contact-list/digital footprint) + V8.c (Aggressive collection)",
       "summary": "Captures predatory debt-shaming harm when scraped contact lists fuel aggressive collection.",
       "triggerConditions": "• INT5 (Full Footprint + Aggressive Collection) — Adds -10 Privacy, -15 Wellbeing, and -15 Viability penalties.",
@@ -1483,6 +1575,11 @@ window.SITE_CONTENT = {
       "code": "INT6",
       "shortTitle": "Model × Cloud Retraining (V2 × V7)",
       "deltaBadge": "-15 Computing",
+      "courseConcepts": [
+        "Computing & Sustainability",
+        "AI & Ethical Frameworks"
+      ],
+      "weightBasis": "Tier A/B compounding-emissions calibration (-15 Computing Sustainability for continuous GPU retraining of deep neural networks per Strubell et al., 2019 & IEA, 2025).",
       "tableHeading": "INT6. Model Architecture × Retraining & Hosting (V2 × V7)\n\nCondition: V2.c (Deep NN) + V7.a (Continuous GPU retraining)",
       "summary": "Captures compounding energy and carbon costs from continuously retraining heavy deep-learning models.",
       "triggerConditions": "• INT6 (Deep NN + Continuous GPU Retraining) — Adds -15 Computing Sustainability penalty.",
@@ -1503,10 +1600,10 @@ window.SITE_CONTENT = {
   "modelAndEthics": {
     "sectionEyebrow": "MODEL TRANSPARENCY & ETHICS CODEX",
     "title": "Rule-Based Scoring & Policy Trade-Offs",
-    "hypotheticalBanner": "Illustrative model notice: Score deltas are directional trade-off weights grounded in 28 legal and empirical sources—not production underwriting predictions.",
+    "hypotheticalBanner": "Illustrative model notice: Score deltas are directional trade-off weights grounded in 33 legal and empirical sources—not production underwriting predictions.",
     "howScoringWorks": "Every indicator starts at a neutral baseline of 50/100. Selecting an option on each of the 8 policy variables (V1–V8) adds or subtracts evidence-tiered points, evaluates 6 pairwise interaction families (INT1–INT6, 8 branches), and clamps each final score between 0 and 100.",
     "formulaText": "Score(i) = clamp( 50 Baseline + Σ Direct Weights (V1–V8) + Σ Interaction Rules (INT1–INT6), 0, 100 )",
-    "weightSettingExplanation": "Evidence Tiers: Tier A (Direct binding law or empirical credit finding): ±15 to ±20 pts · Tier B (Related empirical finding or regulatory guidance): ±5 to ±10 pts · Tier C (Stylized operational/cost modelling assumption): ±1 to ±5 pts. A 10,000-run sensitivity check varying Tier C weights by ±50% confirmed core trade-off rankings held in 93.5%–100% of runs.",
+    "weightSettingExplanation": "Direct Evidence Tiers: Tier A (Direct binding law or empirical credit study): ±10 to ±20 pts · Tier B (Related empirical finding or regulatory guidance): ±5 to ±15 pts · Tier C (Operational/staffing/cost modelling assumption): ±1 to ±12 pts (multi-factor options combine sub-effects). Pairwise Interactions (INT1–INT6): +5 pts for verified governance synergies and -10 to -15 pts for compounding legal, breach, or compute penalties. A 10,000-run sensitivity check varying Tier C weights by ±50% confirmed core trade-off rankings held in 93.5%–100% of runs.",
     "coreTradeOffs": [
       {
         "title": "Inclusion vs. Privacy",
@@ -1516,12 +1613,30 @@ window.SITE_CONTENT = {
       {
         "title": "Explainability vs. Accuracy",
         "summary": "Complex neural networks raise predictive lift, but break faithful denial reasons and human review.",
-        "detail": "V2.c boosts Lender Viability (+15) but drops Transparency (-20) and triggers INT1a (-10 unfaithful post-hoc reasons) and INT2 (-10 automation bias)."
+        "detail": "V2.c boosts Lender Viability (+12) but drops Transparency (-20) and triggers INT1a (-10 unfaithful post-hoc reasons) and INT2 (-10 automation bias)."
       },
       {
         "title": "Speed vs. Dignity & Carbon",
         "summary": "Instant automated high-rate lending maximizes short-run margin at the expense of borrower welfare and energy.",
         "detail": "Human appeals (V3.c), DTI starter loans (V8.b), and green annual hosting (V7.c) protect borrowers and cut GPU carbon (avoiding INT6 -15 Computing) while lowering immediate lender margin."
+      }
+    ],
+    "missingPerspectives": [
+      {
+        "group": "Non-Applicant Phone Contacts & Households",
+        "detail": "Friends, relatives, and coworkers scraped from phone contact lists face debt-shaming harassment (INT5) or misattribution on shared household devices without ever applying or consenting."
+      },
+      {
+        "group": "Frontline Human Loan Reviewers",
+        "detail": "Credit analysts bear manual queue backlogs, cognitive overload, and institutional blame when asked to oversee opaque black-box scores (V3.c, INT2) under tight turnaround targets."
+      },
+      {
+        "group": "Public Regulators & Supervisory Bodies",
+        "detail": "Agencies (NPC, BSP, SEC, CIC) face audit capacity limits and cross-jurisdictional enforcement gaps when policing hundreds of fast-iterating digital lending apps."
+      },
+      {
+        "group": "Offline, Rural & Informal Workers",
+        "detail": "Roughly half of Filipino adults lacked formal accounts in 2025 (Roc, 2026); cash-only rural and informal workers without named utility bills or e-wallets remain excluded even by digital cash-flow scoring."
       }
     ],
     "courseConcepts": [
@@ -1559,7 +1674,7 @@ window.SITE_CONTENT = {
     "assumptionsTable": [
       {
         "title": "Illustrative, not predictive",
-        "scope": "All Rules (R1–R24, INT1–INT6)",
+        "scope": "All Rules (V1–V8, INT1–INT6)",
         "implementation": "Directional trade-off weights",
         "explanation": "Score deltas represent directional ethical trade-offs grounded in legal and empirical literature, not real-world statistical regressions or production underwriting scores."
       },
@@ -1571,7 +1686,7 @@ window.SITE_CONTENT = {
       },
       {
         "title": "Three-tier evidence calibration",
-        "scope": "Direct Weights R1–R24",
+        "scope": "Direct & Interaction Weights",
         "implementation": "Tier A (±15–20), Tier B (±5–10), Tier C (±1–5)",
         "explanation": "Direct rule magnitudes follow evidence strength: Tier A for binding laws or direct empirical studies, Tier B for related findings or regulatory guidance, and Tier C for modelling assumptions such as staffing overhead and short-run revenue."
       },
@@ -1663,126 +1778,151 @@ window.SITE_CONTENT = {
       },
       {
         "num": 4,
-        "category": "Empirical Credit Scoring",
-        "citation": "Berg, T., Burg, V., Gombović, A., & Puri, M. (2020). On the rise of FinTechs: Credit scoring using digital footprints. Review of Financial Studies, 33(7), 2845–2897."
+        "category": "Fairness & Bias Literature",
+        "citation": "Bartlett, R., Morse, A., Stanton, R., & Wallace, N. (2022). Consumer-lending discrimination in the FinTech era. Journal of Financial Economics, 143(1), 30–56."
       },
       {
         "num": 5,
         "category": "Empirical Credit Scoring",
-        "citation": "Björkegren, D., & Grissen, D. (2020). Behavior revealed in mobile phone usage predicts credit repayment. World Bank Economic Review, 34(3), 618–634."
+        "citation": "Berg, T., Burg, V., Gombović, A., & Puri, M. (2020). On the rise of FinTechs: Credit scoring using digital footprints. Review of Financial Studies, 33(7), 2845–2897."
       },
       {
         "num": 6,
+        "category": "Empirical Credit Scoring",
+        "citation": "Björkegren, D., & Grissen, D. (2020). Behavior revealed in mobile phone usage predicts credit repayment. World Bank Economic Review, 34(3), 618–634."
+      },
+      {
+        "num": 7,
         "category": "Fairness & Bias Literature",
         "citation": "Blattner, L., & Nelson, S. (2021). How costly is noise? Data and disparities in consumer credit. Stanford University / University of Chicago."
       },
       {
-        "num": 7,
+        "num": 8,
         "category": "Empirical Credit Scoring",
         "citation": "Brevoort, K. P., Grimm, P., & Kambara, M. (2016). Credit invisibles and the unscored. Cityscape, 18(2), 9–34."
       },
       {
-        "num": 8,
+        "num": 9,
         "category": "International Regulation",
         "citation": "Consumer Financial Protection Bureau (CFPB). (2022). Consumer Financial Protection Circular 2022-03: Adverse action notification requirements in connection with credit decisions based on complex algorithms (12 CFR § 1002.9)."
       },
       {
-        "num": 9,
+        "num": 10,
+        "category": "International Regulation",
+        "citation": "Consumer Financial Protection Bureau (CFPB). (2024). Truth in Lending (Regulation Z): Ability-to-Repay Standards, 12 C.F.R. § 1026.43(c)."
+      },
+      {
+        "num": 11,
         "category": "Philippine Law & Regulation",
         "citation": "Department of Information and Communications Technology (DICT), National Privacy Commission (NPC), & Securities and Exchange Commission (SEC). (2026). Joint Public Advisory on Online Lending Platforms."
       },
       {
-        "num": 10,
+        "num": 12,
         "category": "International Regulation",
         "citation": "European Union. (2024). Regulation (EU) 2024/1689 (Artificial Intelligence Act). Official Journal of the European Union."
       },
       {
-        "num": 11,
+        "num": 13,
         "category": "Fairness & Bias Literature",
         "citation": "Fuster, A., Goldsmith-Pinkham, P., Ramadorai, T., & Walther, A. (2022). Predictably unequal? The effects of machine learning on credit markets. Journal of Finance, 77(1), 5–47."
       },
       {
-        "num": 12,
+        "num": 14,
         "category": "Financial Inclusion",
         "citation": "Ganapathy, A. (2022). Credit Scoring Algorithms as Tools for Financial Inclusion. IT for Change."
       },
       {
-        "num": 13,
+        "num": 15,
         "category": "Human-in-the-Loop AI",
         "citation": "Green, B., & Chen, Y. (2019). The principles and limits of algorithm-in-the-loop decision making. Proceedings of the ACM on Human-Computer Interaction, 3(CSCW), 1–24."
       },
       {
-        "num": 14,
+        "num": 16,
         "category": "Strategic Classification",
         "citation": "Hardt, M., Megiddo, N., Papadimitriou, C., & Wootters, M. (2016). Strategic classification. Proceedings of ITCS 2016."
       },
       {
-        "num": 15,
+        "num": 17,
         "category": "Fairness & Bias Literature",
         "citation": "Hardt, M., Price, E., & Srebro, N. (2016). Equality of opportunity in supervised learning. Advances in Neural Information Processing Systems (NeurIPS)."
       },
       {
-        "num": 16,
+        "num": 18,
+        "category": "Fairness & Bias Literature",
+        "citation": "Hurley, M., & Adebayo, J. (2016). Credit scoring in the era of big data. Yale Journal of Law & Technology, 18(1), 148–216."
+      },
+      {
+        "num": 19,
         "category": "Computing Sustainability",
         "citation": "International Energy Agency (IEA). (2025). Energy and AI. IEA Publications."
       },
       {
-        "num": 17,
+        "num": 20,
         "category": "Fairness & Bias Literature",
-        "citation": "Kleinberg, J., Mullainathan, S., & Raghavan, M. (2016). Inherent trade-offs in the fair determination of risk scores. Proceedings of ITCS 2017."
+        "citation": "Kleinberg, J., Mullainathan, S., & Raghavan, M. (2017). Inherent trade-offs in the fair determination of risk scores. Proceedings of Innovations in Theoretical Computer Science (ITCS 2017) [Working paper 2016]."
       },
       {
-        "num": 18,
+        "num": 21,
         "category": "International Regulation",
         "citation": "National Institute of Standards and Technology (NIST). (2023). Artificial Intelligence Risk Management Framework (AI RMF 1.0). U.S. Department of Commerce."
       },
       {
-        "num": 19,
+        "num": 22,
         "category": "Philippine Law & Regulation",
         "citation": "National Privacy Commission (NPC). (2024). NPC Advisory No. 2024-04: Guidelines on the Application of the Data Privacy Act of 2012 to Artificial Intelligence Systems."
       },
       {
-        "num": 20,
+        "num": 23,
         "category": "Fairness & Bias Literature",
         "citation": "Obermeyer, Z., Powers, B., Vogeli, C., & Mullainathan, S. (2019). Dissecting racial bias in an algorithm used to manage the health of populations. Science, 366(6464), 447–453."
       },
       {
-        "num": 21,
+        "num": 24,
+        "category": "Explainability & AI",
+        "citation": "Raji, I. D., Smart, A., White, R. N., Mitchell, M., Gebru, T., Hutchinson, B., Smith-Loud, J., Theron, D., & Barnes, P. (2020). Closing the AI accountability gap: Defining an end-to-end framework for internal algorithmic auditing. Proceedings of ACM FAccT 2020, 33–44."
+      },
+      {
+        "num": 25,
         "category": "Philippine Law & Regulation",
         "citation": "Republic of the Philippines. (2008). Republic Act No. 9510: Credit Information System Act (CISA) & Implementing Rules and Regulations."
       },
       {
-        "num": 22,
+        "num": 26,
         "category": "Philippine Law & Regulation",
         "citation": "Republic of the Philippines. (2012). Republic Act No. 10173: Data Privacy Act of 2012. Official Gazette."
       },
       {
-        "num": 23,
+        "num": 27,
         "category": "Philippine Law & Regulation",
         "citation": "Republic of the Philippines. (2022). Republic Act No. 11765: Financial Products and Services Consumer Protection Act. Official Gazette."
       },
       {
-        "num": 24,
+        "num": 28,
         "category": "Philippine Context",
-        "citation": "Roc, A. (2026). Formal financial account ownership in the Philippines (BSP report). BusinessWorld."
+        "citation": "Roc, B. F. V. (2026). Formal financial account ownership reaches half of Filipino adults (BSP Consumer Finance Report). BusinessWorld."
       },
       {
-        "num": 25,
+        "num": 29,
         "category": "Explainability & AI",
         "citation": "Rudin, C. (2019). Stop explaining black box machine learning models for high stakes decisions and use interpretable models instead. Nature Machine Intelligence, 1(5), 206–215."
       },
       {
-        "num": 26,
+        "num": 30,
         "category": "Computing Sustainability",
         "citation": "Strubell, E., Ganesh, A., & McCallum, A. (2019). Energy and policy considerations for deep learning in NLP. Proceedings of ACL 2019, 3645–3650."
       },
       {
-        "num": 27,
+        "num": 31,
         "category": "Cybersecurity & Breach Case",
         "citation": "U.S. Government Accountability Office (GAO). (2018). Data Protection: Actions Taken by Equifax and Federal Agencies in Response to the 2017 Breach (GAO-18-559)."
       },
       {
-        "num": 28,
+        "num": 32,
+        "category": "Explainability & AI",
+        "citation": "Wachter, S., Mittelstadt, B., & Russell, C. (2018). Counterfactual explanations without opening the black box: Automated decisions and the GDPR. Harvard Journal of Law & Technology, 31(2), 841–887."
+      },
+      {
+        "num": 33,
         "category": "Financial Inclusion",
         "citation": "World Bank Group. (2019). Credit Scoring Approaches Guidelines. World Bank."
       }

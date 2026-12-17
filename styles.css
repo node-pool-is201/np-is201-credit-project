@@ -2808,6 +2808,120 @@ body.full-page-mode .overview-mode-bar {
   border: 1.5px solid var(--rule-heavy);
 }
 
+/* Live Dynamic Ethical Impact Readout (Simulator) & Step Deltas */
+.ethics-readout-box {
+  margin-top: 0.7rem;
+  background: var(--bg-sheet);
+  border: 2px solid var(--rule-heavy);
+  box-shadow: 3px 3px 0 var(--rule-mid);
+  padding: 0.58rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.34rem;
+}
+
+.eth-readout-row {
+  display: grid;
+  grid-template-columns: 82px 1fr;
+  align-items: baseline;
+  gap: 0.55rem;
+  font-size: 0.78rem;
+  line-height: 1.38;
+}
+
+.eth-stamp {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  padding: 0.08rem 0.3rem;
+  border: 1px solid currentColor;
+}
+
+.stamp-gain {
+  background: var(--signal-moss-tint);
+  color: var(--signal-moss);
+}
+
+.stamp-lose {
+  background: var(--signal-brick-tint);
+  color: var(--signal-brick);
+}
+
+.stamp-trade {
+  background: var(--bg-highlight);
+  color: var(--ink);
+  border-color: var(--rule-heavy);
+}
+
+.eth-readout-txt {
+  color: var(--ink-secondary);
+}
+
+.step-delta-tag {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 0.05rem 0.32rem;
+  border: 1px solid currentColor;
+}
+
+.step-up {
+  background: var(--signal-teal-tint);
+  color: var(--signal-teal);
+}
+
+.step-down {
+  background: var(--signal-ochre-tint);
+  color: var(--signal-ochre);
+}
+
+.event-alert-cite {
+  display: block;
+  margin-top: 0.22rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+/* Codex Option Weight Rationale, Course Pillar Stamps & 3-Tile Meta Grid */
+.codex-opt-why {
+  margin-top: 0.25rem;
+  padding-top: 0.28rem;
+  border-top: 1px dashed var(--rule-mid);
+}
+
+.codex-opt-why-text {
+  font-size: 0.74rem;
+  line-height: 1.38;
+  color: var(--ink-secondary);
+  margin: 0.26rem 0 0;
+}
+
+.codex-meta-grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.concept-stamp {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  background: var(--signal-navy-tint);
+  border: 1px solid var(--signal-navy);
+  padding: 0.07rem 0.38rem;
+  color: var(--signal-navy);
+}
+
+.missing-persp-card {
+  background: var(--bg-canvas);
+}
+
+.footer-ext-link {
+  text-decoration: none;
+  color: var(--bg-highlight);
+}
+
 /* ============================================================================
    RESPONSIVE BREAKPOINTS
    ============================================================================ */
@@ -2820,6 +2934,7 @@ body.full-page-mode .overview-mode-bar {
   .assumptions-cards-grid,
   .codex-options-grid,
   .codex-meta-grid,
+  .codex-meta-grid-3,
   .ref-archive-list {
     grid-template-columns: 1fr;
     min-height: auto;
@@ -2847,7 +2962,8 @@ body.full-page-mode .overview-mode-bar {
   .console-readout-grid,
   .radar-box,
   .inspector-breakdown-grid,
-  .mc-switch-bank {
+  .mc-switch-bank,
+  .eth-readout-row {
     grid-template-columns: 1fr;
   }
 

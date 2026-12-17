@@ -4,7 +4,7 @@
  * ============================================================================
  * Driven completely by `window.SITE_CONTENT` in `content.js`.
  * Progressive disclosure keeps upfront text minimal and scannable while
- * preserving 100% of V6 rules, explanations, justifications, and 28 APA sources.
+ * preserving 100% of V6 rules, explanations, justifications, and 33 APA sources.
  * ============================================================================
  */
 
@@ -33,6 +33,8 @@
     refCategory: "ALL",
     allDirectOpen: false,
     allIntOpen: false,
+    prevScores: null,
+    stepDeltas: {},
     values: Object.assign({}, defaultPreset ? defaultPreset.values : {}),
     savedSnapshots: loadSavedSnapshots()
   };
@@ -374,6 +376,10 @@
     document.getElementById("footer-brand-name").textContent = CONTENT.meta.brandName;
     document.getElementById("footer-disclaimer-text").textContent =
       CONTENT.meta.footerDisclaimer;
+    if (CONTENT.meta.repoUrl) {
+      const repoLinkEl = document.getElementById("footer-repo-link");
+      if (repoLinkEl) repoLinkEl.setAttribute("href", CONTENT.meta.repoUrl);
+    }
 
     // 1. OVERVIEW (Balanced Hero + Compact Scenario & 2 Faction Dossiers)
     document.getElementById("hero-disclaimer").textContent = CONTENT.hero.disclaimerTag;
@@ -573,7 +579,9 @@
             const letter = opt.letter || ["a", "b", "c"][idx] || opt.id;
             const compactLbl = opt.switchLabel || opt.shortLabel || opt.title;
             return (
-              '<button type="button" class="mc-opt-btn ' +
+              '<button type="button" role="radio" aria-checked="' +
+              (isSelected ? "true" : "false") +
+              '" class="mc-opt-btn ' +
               (isSelected ? "selected" : "") +
               '" data-var-id="' +
               escapeHtml(v.id) +
@@ -608,6 +616,10 @@
           '<button type="button" class="var-help-btn ' +
           (isOpen ? "open" : "") +
           '" data-toggle-help="' +
+          escapeHtml(v.id) +
+          '" aria-expanded="' +
+          (isOpen ? "true" : "false") +
+          '" aria-controls="drawer-' +
           escapeHtml(v.id) +
           '" title="Show description &amp; option explanation">[?]</button>' +
           "</div>" +
@@ -665,7 +677,10 @@
 
       if (readout) readout.textContent = selectedOpt.id;
       if (drawerEl) drawerEl.classList.toggle("hidden", !isOpen);
-      if (helpBtn) helpBtn.classList.toggle("open", isOpen);
+      if (helpBtn) {
+        helpBtn.classList.toggle("open", isOpen);
+        helpBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      }
 
       if (impactsEl) {
         impactsEl.innerHTML = buildImpactChipsHtml(selectedOpt.weights);
@@ -683,7 +698,9 @@
       );
       btns.forEach(function (btn) {
         const optId = btn.getAttribute("data-opt-id");
-        btn.classList.toggle("selected", optId === selectedOpt.id);
+        const isSel = optId === selectedOpt.id;
+        btn.classList.toggle("selected", isSel);
+        btn.setAttribute("aria-checked", isSel ? "true" : "false");
       });
     });
 
@@ -703,6 +720,136 @@
       });
     });
     return found ? found.id : null;
+  }
+
+  function applyNewPolicyValues(nextValues) {
+    const prevEval = evaluatePolicy(state.values);
+    const nextEval = evaluatePolicy(nextValues);
+    const deltas = {};
+    nextEval.indicators.forEach(function (item) {
+      const id = item.indicator.id;
+      const oldSc = prevEval.byId[id] ? prevEval.byId[id].score : item.score;
+      deltas[id] = item.score - oldSc;
+    });
+    state.stepDeltas = deltas;
+    state.values = Object.assign({}, nextValues);
+  }
+
+  function buildLiveEthicsReadout(values, evalResult) {
+    const sc = {};
+    evalResult.indicators.forEach(function (it) {
+      sc[it.indicator.id] = it.score;
+    });
+    const activeCodes = evalResult.triggeredRules.map(function (t) {
+      return t.rule.code;
+    });
+
+    const gains = [];
+    if (sc.access >= 65) {
+      gains.push("thin-file & informal borrowers gain credit eligibility (Access " + sc.access + ")");
+    }
+    if (sc.fairness >= 65) {
+      gains.push("underserved demographic groups see fairer parity (Fairness " + sc.fairness + ")");
+    }
+    if (sc.transparency >= 65 || values.v3 === "V3.c" || values.v5 === "V5.c") {
+      gains.push("declined applicants gain clear reasons & appeal rights (Transparency " + sc.transparency + ")");
+    }
+    if (sc.privacy >= 65 && sc.security >= 65) {
+      gains.push("applicants & households retain strong data minimization (Privacy " + sc.privacy + ")");
+    }
+    if (sc.wellbeing >= 65 || values.v8 === "V8.b") {
+      gains.push("first-time borrowers gain safer DTI-capped starter terms (Wellbeing " + sc.wellbeing + ")");
+    }
+    if (sc.viability >= 60) {
+      gains.push("credit providers capture fast automated lending margins (Viability " + sc.viability + ")");
+    }
+    if (sc.sustainability >= 65) {
+      gains.push("cloud grids avoid heavy retraining emissions (Computing " + sc.sustainability + ")");
+    }
+
+    const sorted = evalResult.indicators.slice().sort(function (a, b) {
+      return b.score - a.score;
+    });
+    const highest = sorted[0];
+    const lowest = sorted[sorted.length - 1];
+
+    if (gains.length === 0) {
+      gains.push(
+        "stakeholders aligned with " +
+          highest.indicator.name +
+          " (" +
+          highest.score +
+          "/100) see the strongest relative protection"
+      );
+    }
+
+    const losses = [];
+    if (values.v1 === "V1.a" || sc.access <= 42) {
+      losses.push("unbanked & gig workers face bureau exclusion (Access " + sc.access + ")");
+    }
+    if (values.v1 === "V1.c" || sc.privacy <= 40) {
+      losses.push("applicants & phone contacts face invasive metadata scraping (Privacy " + sc.privacy + ")");
+    }
+    if (values.v8 === "V8.c" || sc.wellbeing <= 40) {
+      losses.push("vulnerable borrowers risk debt-trap pricing & harsh collections (Wellbeing " + sc.wellbeing + ")");
+    }
+    if (sc.transparency <= 40 || (values.v3 === "V3.a" && values.v5 === "V5.a")) {
+      losses.push("rejected applicants lose due process under opaque denials (Transparency " + sc.transparency + ")");
+    }
+    if (activeCodes.indexOf("INT2") !== -1) {
+      losses.push("human reviewers face automation bias on black-box scores (INT2)");
+    }
+    if (sc.sustainability <= 35) {
+      losses.push("public grids absorb continuous GPU retraining load (Computing " + sc.sustainability + ")");
+    }
+    if (sc.viability <= 46) {
+      losses.push("credit providers absorb higher manual review, audit & governance costs (Viability " + sc.viability + ")");
+    }
+    if (losses.length === 0) {
+      losses.push(
+        "pressure concentrates on " +
+          lowest.indicator.name +
+          " (" +
+          lowest.score +
+          "/100) as the tightest policy constraint"
+      );
+    }
+
+    let tensionPhrase =
+      highest.indicator.name +
+      " (" +
+      highest.score +
+      ") vs. " +
+      lowest.indicator.name +
+      " (" +
+      lowest.score +
+      ")";
+    if (values.v1 === "V1.c" && sc.access > sc.privacy) {
+      tensionPhrase += " — Financial Inclusion & Lift traded against Data Minimization & Privacy.";
+    } else if (values.v2 === "V2.c" && sc.viability > sc.transparency) {
+      tensionPhrase += " — Predictive Accuracy & Speed traded against Explainability & Contestability.";
+    } else if (values.v7 === "V7.a" && sc.sustainability < 45) {
+      tensionPhrase += " — Continuous Model Freshness traded against Computing Sustainability.";
+    } else if (sc.viability <= 46 && (sc.fairness >= 65 || sc.privacy >= 65 || sc.transparency >= 65)) {
+      tensionPhrase += " — Borrower Rights & Due Process prioritized over Lender Operating Margin.";
+    } else if (values.v1 === "V1.a" && sc.privacy >= 60) {
+      tensionPhrase += " — Strict Bureau Data Minimization traded against Thin-File Inclusion.";
+    } else {
+      tensionPhrase +=
+        activeCodes.length > 0
+          ? " — shaped by active interaction " + activeCodes.join(", ") + "."
+          : " — balanced across direct V1–V8 weights without penalty combos.";
+    }
+
+    const capFirst = function (s) {
+      return s ? s.charAt(0).toUpperCase() + s.slice(1) : "";
+    };
+
+    return {
+      whoGains: capFirst(gains.slice(0, 2).join("; ")) + ".",
+      whoLoses: capFirst(losses.slice(0, 2).join("; ")) + ".",
+      tradeOff: tensionPhrase
+    };
   }
 
   function renderSimulatorDashboard() {
@@ -736,11 +883,17 @@
       })
       .join("");
 
+    const evalResult = evaluatePolicy(state.values);
+    const liveEthics = buildLiveEthicsReadout(state.values, evalResult);
+
     document.getElementById("preset-rationale-box").textContent = activePreset
       ? activePreset.rationale
-      : "Custom option combination selected across V1–V8. Click any outcome meter on the right to inspect its math trace, or save this run in Compare Policies below.";
-
-    const evalResult = evaluatePolicy(state.values);
+      : "Custom loadout: Gains — " +
+        liveEthics.whoGains +
+        " Losses — " +
+        liveEthics.whoLoses +
+        " Trade-off — " +
+        liveEthics.tradeOff;
 
     // 1. Render 8 Compact Segmented Outcome Meters (Description lives inside Math Trace on click)
     document.getElementById("consequence-indicators-container").innerHTML =
@@ -755,13 +908,24 @@
               ? "delta-neg"
               : "";
           const deltaLabel = formatSigned(item.deltaFromBaseline);
+          const stepD = Number((state.stepDeltas && state.stepDeltas[ind.id]) || 0);
+          const stepHtml =
+            stepD !== 0
+              ? '<span class="step-delta-tag ' +
+                (stepD > 0 ? "step-up" : "step-down") +
+                '" title="Change from previous choice">' +
+                (stepD > 0 ? "&#9650; +" + stepD : "&#9660; " + stepD) +
+                "</span>"
+              : "";
 
           return (
             '<div class="indicator-card ' +
             (isSelected ? "selected" : "") +
             '" data-select-indicator="' +
             escapeHtml(ind.id) +
-            '" role="button" tabindex="0" title="Click to inspect math trace &amp; indicator definition">' +
+            '" role="button" tabindex="0" aria-expanded="' +
+            (isSelected ? "true" : "false") +
+            '" title="Click or press Enter to inspect math trace &amp; indicator definition">' +
             '<div class="ind-header">' +
             '<h4 class="ind-title">' +
             '<span class="ind-code-tag">' +
@@ -773,9 +937,10 @@
             "</span>" +
             "</h4>" +
             '<div class="ind-score-cluster">' +
+            stepHtml +
             '<span class="delta-tag ' +
             deltaCls +
-            '">' +
+            '" title="Net delta from neutral 50 baseline">' +
             escapeHtml(deltaLabel) +
             "</span>" +
             '<span class="band-pill ' +
@@ -802,6 +967,21 @@
           );
         })
         .join("");
+
+    // 1b. Dynamic Live Ethical Readout (Updates on every choice: Who Gains, Who Loses, Value Trade-Off)
+    const liveEthicsEl = document.getElementById("live-ethics-readout");
+    if (liveEthicsEl) {
+      liveEthicsEl.innerHTML =
+        '<div class="eth-readout-row"><span class="eth-stamp stamp-gain">WHO GAINS</span><span class="eth-readout-txt">' +
+        escapeHtml(liveEthics.whoGains) +
+        "</span></div>" +
+        '<div class="eth-readout-row"><span class="eth-stamp stamp-lose">WHO LOSES</span><span class="eth-readout-txt">' +
+        escapeHtml(liveEthics.whoLoses) +
+        "</span></div>" +
+        '<div class="eth-readout-row"><span class="eth-stamp stamp-trade">TRADE-OFF</span><span class="eth-readout-txt">' +
+        escapeHtml(liveEthics.tradeOff) +
+        "</span></div>";
+    }
 
     // 2. Click-to-Inspect Math Console (Contains full indicator description + exact math)
     const inspectorEl = document.getElementById("formula-inspector-card");
@@ -846,6 +1026,9 @@
           escapeHtml(rule.conditionSummary) +
           ":</strong> " +
           escapeHtml(rule.explanation || rule.justification) +
+          (rule.explanation && rule.justification && rule.explanation !== rule.justification
+            ? ' <span class="event-alert-cite">(' + escapeHtml(rule.justification) + ")</span>"
+            : "") +
           "</p>" +
           "</details>"
         );
@@ -853,11 +1036,14 @@
       .join("");
 
     // 4. Compact 8-Branch Interaction List Inside Drawer
+    const pairCount = Array.isArray(CONTENT.interactionFamilies)
+      ? CONTENT.interactionFamilies.length
+      : 6;
     document.getElementById("triggered-count-badge").textContent =
       evalResult.triggeredRules.length +
-      " / " +
-      evalResult.interactions.length +
-      " active";
+      " active · " +
+      pairCount +
+      " pairs";
 
     document.getElementById("interactions-monitor-list").innerHTML =
       evalResult.interactions
@@ -1197,6 +1383,20 @@
   // --------------------------------------------------------------------------
   // MODEL & ETHICS RETRO CODEX (ZERO TABLES — MODULE DOSSIERS & ARCHIVE)
   // --------------------------------------------------------------------------
+  function renderConceptStampsHtml(concepts) {
+    if (!Array.isArray(concepts) || concepts.length === 0) return "";
+    return (
+      '<div class="codex-sources-strip">' +
+      '<span class="codex-sources-lbl">COURSE PILLARS:</span>' +
+      concepts
+        .map(function (c) {
+          return '<span class="concept-stamp">' + escapeHtml(c) + "</span>";
+        })
+        .join("") +
+      "</div>"
+    );
+  }
+
   function renderSourceStampsHtml(refs) {
     if (!Array.isArray(refs) || refs.length === 0) return "";
     return (
@@ -1244,15 +1444,16 @@
         .map(function (v) {
           const optionCards = v.options
             .map(function (opt) {
+              const tierText = opt.tierLabel || "";
               return (
                 '<div class="codex-opt-card">' +
                 '<div class="codex-opt-head">' +
                 '<span class="var-num-readout codex-opt-code">' +
                 escapeHtml(opt.id) +
                 "</span>" +
-                (opt.ruleTag
+                (tierText
                   ? '<span class="codex-tier-tag">' +
-                    escapeHtml(opt.ruleTag) +
+                    escapeHtml(tierText) +
                     "</span>"
                   : "") +
                 "</div>" +
@@ -1265,6 +1466,14 @@
                 '<div class="var-impacts-mini">' +
                 buildImpactChipsHtml(opt.weights) +
                 "</div>" +
+                (opt.explanation
+                  ? '<details class="stk-details codex-opt-why">' +
+                    '<summary><span class="disc-glyph"></span>Why these weights</summary>' +
+                    '<p class="codex-opt-why-text">' +
+                    escapeHtml(opt.explanation) +
+                    "</p>" +
+                    "</details>"
+                  : "") +
                 "</div>"
               );
             })
@@ -1311,6 +1520,7 @@
             "</p>" +
             "</div>" +
             "</div>" +
+            renderConceptStampsHtml(v.courseConcepts) +
             renderSourceStampsHtml(v.references) +
             "</div>" +
             "</details>"
@@ -1376,19 +1586,39 @@
           "</span>" +
           "</summary>" +
           '<div class="disclosure-body codex-body">' +
+          '<div class="codex-lead-row">' +
           '<p class="codex-lead-text">' +
           escapeHtml(fam.summary) +
           "</p>" +
+          (fam.description
+            ? '<details class="stk-details codex-scope-toggle">' +
+              '<summary><span class="disc-glyph"></span>Full interaction scope</summary>' +
+              '<p class="codex-scope-text">' +
+              escapeHtml(fam.description) +
+              "</p>" +
+              "</details>"
+            : "") +
+          "</div>" +
           '<div class="codex-branches-grid">' +
           branchCards +
           "</div>" +
-          '<div class="codex-meta-grid">' +
+          '<div class="codex-meta-grid ' +
+          (fam.weightBasis ? "codex-meta-grid-3" : "") +
+          '">' +
           '<div class="codex-meta-tile">' +
           '<div class="codex-sublabel">JUSTIFICATION &amp; EVIDENCE</div>' +
           "<p>" +
           escapeHtml(fam.justification) +
           "</p>" +
           "</div>" +
+          (fam.weightBasis
+            ? '<div class="codex-meta-tile">' +
+              '<div class="codex-sublabel">WEIGHT CALIBRATION</div>' +
+              "<p>" +
+              escapeHtml(fam.weightBasis) +
+              "</p>" +
+              "</div>"
+            : "") +
           '<div class="codex-meta-tile">' +
           '<div class="codex-sublabel">ASSUMPTIONS &amp; LIMITS</div>' +
           "<p>" +
@@ -1396,6 +1626,7 @@
           "</p>" +
           "</div>" +
           "</div>" +
+          renderConceptStampsHtml(fam.courseConcepts) +
           renderSourceStampsHtml(fam.references) +
           "</div>" +
           "</details>"
@@ -1464,6 +1695,27 @@
         );
       })
       .join("");
+
+    const missingPerspEl = document.getElementById("missing-perspectives-grid");
+    if (missingPerspEl) {
+      missingPerspEl.innerHTML = (me.missingPerspectives || [])
+        .map(function (mp) {
+          return (
+            '<article class="concept-card missing-persp-card">' +
+            '<div class="assumption-stamps">' +
+            '<span class="ref-cat-badge">UNMODELED STAKEHOLDER</span>' +
+            "</div>" +
+            '<h4 class="concept-name">' +
+            escapeHtml(mp.group) +
+            "</h4>" +
+            '<p class="concept-desc">' +
+            escapeHtml(mp.detail) +
+            "</p>" +
+            "</article>"
+          );
+        })
+        .join("");
+    }
 
     document.getElementById("course-concepts-grid").innerHTML = (
       me.courseConcepts || []
@@ -1686,7 +1938,7 @@
     });
     if (!preset) return;
     state.activePresetId = preset.id;
-    state.values = Object.assign({}, preset.values);
+    applyNewPolicyValues(preset.values);
     renderSimulatorDashboard();
   }
 
@@ -1747,7 +1999,7 @@
         const idx = Number(loadSnapJump.getAttribute("data-load-snap-idx"));
         const snap = state.savedSnapshots[idx];
         if (snap && snap.values) {
-          state.values = Object.assign({}, snap.values);
+          applyNewPolicyValues(snap.values);
           renderSimulatorDashboard();
           switchTab("simulator");
         }
@@ -1766,7 +2018,9 @@
       if (mcOptBtn) {
         const varId = mcOptBtn.getAttribute("data-var-id");
         const optId = mcOptBtn.getAttribute("data-opt-id");
-        state.values[varId] = optId;
+        const nextVals = Object.assign({}, state.values);
+        nextVals[varId] = optId;
+        applyNewPolicyValues(nextVals);
         renderSimulatorDashboard();
         return;
       }
@@ -1794,7 +2048,7 @@
           return r.id === ruleId;
         });
         if (foundRule && foundRule.demoValues) {
-          state.values = Object.assign({}, foundRule.demoValues);
+          applyNewPolicyValues(foundRule.demoValues);
           const firstTarget = Object.keys(foundRule.deltas || {})[0] || null;
           state.inspectedIndicatorId = firstTarget;
           renderSimulatorDashboard();
@@ -1809,7 +2063,7 @@
           return r.id === ruleId;
         });
         if (foundRule && foundRule.demoValues) {
-          state.values = Object.assign({}, foundRule.demoValues);
+          applyNewPolicyValues(foundRule.demoValues);
           const firstTarget = Object.keys(foundRule.deltas || {})[0] || null;
           state.inspectedIndicatorId = firstTarget;
           renderSimulatorDashboard();
@@ -1824,6 +2078,60 @@
         renderReferencesArchive();
       }
     });
+
+    // Keyboard support (Enter / Space) for indicator meter Math Trace inspection
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const selectIndCard = closestEl(e, "[data-select-indicator]");
+      if (selectIndCard) {
+        e.preventDefault();
+        const clickedId = selectIndCard.getAttribute("data-select-indicator");
+        state.inspectedIndicatorId =
+          state.inspectedIndicatorId === clickedId ? null : clickedId;
+        renderSimulatorDashboard();
+        const restored = document.querySelector(
+          '[data-select-indicator="' + clickedId + '"]'
+        );
+        if (restored && typeof restored.focus === "function") {
+          restored.focus();
+        }
+      }
+    });
+
+    // Keep Expand All / Collapse All buttons in sync with manual <details> toggles
+    document.addEventListener(
+      "toggle",
+      function (e) {
+        const t = e && e.target;
+        if (!t || !t.classList) return;
+        if (t.classList.contains("direct-codex-item")) {
+          const items = Array.prototype.slice.call(
+            document.querySelectorAll(".direct-codex-item")
+          );
+          const allOpen =
+            items.length > 0 &&
+            items.every(function (d) {
+              return d.open;
+            });
+          state.allDirectOpen = allOpen;
+          const btn = document.getElementById("toggle-all-direct-btn");
+          if (btn) btn.textContent = allOpen ? "Collapse All" : "Expand All";
+        } else if (t.classList.contains("int-codex-item")) {
+          const items = Array.prototype.slice.call(
+            document.querySelectorAll(".int-codex-item")
+          );
+          const allOpen =
+            items.length > 0 &&
+            items.every(function (d) {
+              return d.open;
+            });
+          state.allIntOpen = allOpen;
+          const btn = document.getElementById("toggle-all-int-btn");
+          if (btn) btn.textContent = allOpen ? "Collapse All" : "Expand All";
+        }
+      },
+      true
+    );
 
     onClick("toggle-all-levers-btn", function () {
       const anyClosed = CONTENT.decisionVariables.some(function (v) {
