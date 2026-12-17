@@ -1,10 +1,11 @@
 /**
  * ============================================================================
- * node_pool — RETRO POLICY SIMULATOR ENGINE (IS 201)
+ * node_pool — RETRO POLICY SIMULATOR ENGINE (V6 DISCRETE MODEL · IS 201)
  * ============================================================================
  * Driven completely by `window.SITE_CONTENT` in `content.js`.
- * Progressive disclosure keeps upfront text minimal while preserving full
- * mathematical and ethical transparency one click away.
+ * Evaluates 8 discrete multiple-choice policy variables (V1–V8),
+ * 8 consequence indicators (I1–I8, baseline = 50, clamped 0–100),
+ * and 6 pairwise interaction families (INT1–INT6, spanning 8 rule branches).
  * ============================================================================
  */
 
@@ -17,26 +18,28 @@
     return;
   }
 
+  const STORAGE_KEY = "node_pool_snapshots_v6";
+
   // --------------------------------------------------------------------------
   // APPLICATION STATE
   // --------------------------------------------------------------------------
-  const defaultPreset = CONTENT.presets[3] || CONTENT.presets[0]; // Balanced Regulator
+  const defaultPreset = CONTENT.presets[0]; // Preset B: Balanced & Inclusive
   const state = {
     activeTab: "overview",
     fullPageMode: false,
-    heroPresetId: CONTENT.presets[0].id,
     activePresetId: defaultPreset ? defaultPreset.id : null,
-    inspectedIndicatorId: null, // Closed at first glance; opens when user clicks a meter
-    openVarHelp: {}, // Tracks which slider [?] drawers are open
+    inspectedIndicatorId: null,
     compareMode: "presets",
-    allEvidenceOpen: false,
     values: Object.assign({}, defaultPreset ? defaultPreset.values : {}),
     savedSnapshots: loadSavedSnapshots()
   };
 
   CONTENT.decisionVariables.forEach(function (v) {
-    if (typeof state.values[v.id] !== "number") {
-      state.values[v.id] = 50;
+    const validIds = v.options.map(function (o) {
+      return o.id;
+    });
+    if (validIds.indexOf(state.values[v.id]) === -1) {
+      state.values[v.id] = v.options[1] ? v.options[1].id : v.options[0].id;
     }
   });
 
@@ -45,7 +48,7 @@
   // --------------------------------------------------------------------------
   function loadSavedSnapshots() {
     try {
-      const raw = window.localStorage.getItem("node_pool_snapshots_v1");
+      const raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) return [];
       const parsed = JSON.parse(raw);
       return Array.isArray(parsed) ? parsed.slice(0, 3) : [];
@@ -57,7 +60,7 @@
   function persistSavedSnapshots() {
     try {
       window.localStorage.setItem(
-        "node_pool_snapshots_v1",
+        STORAGE_KEY,
         JSON.stringify(state.savedSnapshots.slice(0, 3))
       );
     } catch (e) {
@@ -77,20 +80,19 @@
       .replace(/'/g, "&#039;");
   }
 
-  function formatInlineCode(str) {
-    return escapeHtml(str).replace(/`([^`]+)`/g, "<code>$1</code>");
+  function nl2brEscaped(str) {
+    return escapeHtml(str).replace(/\n/g, "<br />");
   }
 
   function clamp(val, min, max) {
     return Math.min(max, Math.max(min, val));
   }
 
-  function formatSigned(num, decimals) {
-    const fixed =
-      typeof decimals === "number" ? Math.abs(num).toFixed(decimals) : String(Math.abs(num));
-    if (num > 0.04) return "+" + fixed;
-    if (num < -0.04) return "-" + fixed;
-    return "0" + (decimals ? "." + "0".repeat(decimals) : "");
+  function formatSigned(num) {
+    const rounded = Math.round(num);
+    if (rounded > 0) return "+" + rounded;
+    if (rounded < 0) return String(rounded);
+    return "0";
   }
 
   function getScoreBand(score) {
@@ -103,32 +105,42 @@
     return { label: "Balanced", cssClass: "band-balanced" };
   }
 
-  function evaluateOperator(actual, op, threshold) {
-    switch (op) {
-      case ">":
-        return actual > threshold;
-      case ">=":
-        return actual >= threshold;
-      case "<":
-        return actual < threshold;
-      case "<=":
-        return actual <= threshold;
-      case "==":
-      case "===":
-        return actual === threshold;
-      default:
-        return false;
-    }
+  function getSelectedOption(variable, selectedOptionId) {
+    return (
+      variable.options.find(function (o) {
+        return o.id === selectedOptionId;
+      }) || variable.options[0]
+    );
+  }
+
+  function formatRuleDeltasSummary(deltas) {
+    return Object.keys(deltas)
+      .map(function (indId) {
+        const d = deltas[indId];
+        const ind = CONTENT.indicators.find(function (i) {
+          return i.id === indId;
+        });
+        const label = ind ? ind.shortLabel || ind.name : indId;
+        return formatSigned(d) + " " + label;
+      })
+      .join(" · ");
+  }
+
+  function isRuleNetBonus(deltas) {
+    const sum = Object.keys(deltas).reduce(function (acc, k) {
+      return acc + Number(deltas[k] || 0);
+    }, 0);
+    return sum > 0;
   }
 
   // --------------------------------------------------------------------------
-  // RULE-BASED MODEL ENGINE
+  // DISCRETE RULE-BASED MODEL ENGINE (V1–V8 × I1–I8 + INT1–INT6)
   // --------------------------------------------------------------------------
   function evaluatePolicy(policyValues) {
     const evaluatedInteractions = CONTENT.interactions.map(function (rule) {
       const allMet = rule.conditions.every(function (cond) {
-        const currentVal = Number(policyValues[cond.variableId] ?? 50);
-        return evaluateOperator(currentVal, cond.operator, cond.threshold);
+        const chosen = policyValues[cond.variableId];
+        return Array.isArray(cond.options) && cond.options.indexOf(chosen) !== -1;
       });
       return {
         rule: rule,
@@ -139,35 +151,38 @@
     const indicatorResults = {};
     const indicatorList = CONTENT.indicators.map(function (ind) {
       const baseline = typeof ind.baseline === "number" ? ind.baseline : 50;
-      let baseSum = baseline;
+      let directSum = 0;
       const contributions = [];
 
       CONTENT.decisionVariables.forEach(function (variable) {
-        const sliderVal = Number(policyValues[variable.id] ?? 50);
-        const weight = Number((ind.weights && ind.weights[variable.id]) || 0);
-        const normalized = (sliderVal - 50) / 50;
-        const points = weight * normalized;
-        baseSum += points;
+        const selectedOpt = getSelectedOption(variable, policyValues[variable.id]);
+        const pts = Number((selectedOpt.weights && selectedOpt.weights[ind.id]) || 0);
+        directSum += pts;
         contributions.push({
           variableId: variable.id,
           code: variable.code,
           name: variable.name,
-          sliderVal: sliderVal,
-          weight: weight,
-          points: points
+          optionId: selectedOpt.id,
+          optionTitle: selectedOpt.shortLabel || selectedOpt.title,
+          points: pts
         });
       });
 
-      const activeRulesForInd = evaluatedInteractions.filter(function (item) {
-        return item.triggered && item.rule.targetIndicatorId === ind.id;
-      });
-
+      const activeRulesForInd = [];
       let interactionSum = 0;
-      activeRulesForInd.forEach(function (item) {
-        interactionSum += item.rule.delta;
+      evaluatedInteractions.forEach(function (item) {
+        if (!item.triggered) return;
+        const delta = Number((item.rule.deltas && item.rule.deltas[ind.id]) || 0);
+        if (delta !== 0) {
+          interactionSum += delta;
+          activeRulesForInd.push({
+            rule: item.rule,
+            delta: delta
+          });
+        }
       });
 
-      const unclamped = baseSum + interactionSum;
+      const unclamped = baseline + directSum + interactionSum;
       const finalScore = clamp(Math.round(unclamped), 0, 100);
       const deltaFromBaseline = finalScore - baseline;
       const band = getScoreBand(finalScore);
@@ -175,7 +190,7 @@
       const res = {
         indicator: ind,
         baseline: baseline,
-        baseSum: baseSum,
+        directSum: directSum,
         interactionSum: interactionSum,
         unclamped: unclamped,
         score: finalScore,
@@ -192,29 +207,22 @@
       return x.triggered;
     });
 
-    const avgScore = Math.round(
-      indicatorList.reduce(function (acc, item) {
-        return acc + item.score;
-      }, 0) / indicatorList.length
-    );
-
     return {
       indicators: indicatorList,
       byId: indicatorResults,
       interactions: evaluatedInteractions,
-      triggeredRules: triggeredRules,
-      averageScore: avgScore
+      triggeredRules: triggeredRules
     };
   }
 
   // --------------------------------------------------------------------------
-  // SVG PENTAGON RADAR
+  // SVG 8-AXIS RADAR CHART
   // --------------------------------------------------------------------------
   function buildRadarSvg(indicatorList, options) {
     const opts = options || {};
-    const size = opts.size || 195;
+    const size = opts.size || 225;
     const cx = size / 2;
-    const cy = size / 2 + 4;
+    const cy = size / 2 + 2;
     const radius = size * 0.33;
     const count = indicatorList.length;
 
@@ -257,21 +265,13 @@
       })
       .join("");
 
-    const shortLabels = {
-      equity: "EQUITY",
-      governance: "GOV",
-      sustainability: "ECO",
-      privacy: "PRIV",
-      innovation: "RELIAB"
-    };
-
     const axesAndLabels = indicatorList
       .map(function (item, i) {
         const outer = polarToCartesian(i, 100);
-        const labelPos = polarToCartesian(i, 128);
+        const labelPos = polarToCartesian(i, 126);
         const shortName =
-          shortLabels[item.indicator.id] ||
-          item.indicator.name.split(" ")[0].toUpperCase();
+          item.indicator.radarLabel ||
+          (item.indicator.shortLabel || item.indicator.name).toUpperCase();
         return (
           '<line x1="' +
           cx +
@@ -290,7 +290,7 @@
           labelPos.y.toFixed(1) +
           '" text-anchor="middle" dominant-baseline="middle" fill="' +
           labelColor +
-          '" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="700">' +
+          '" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="700">' +
           escapeHtml(shortName) +
           "</text>"
         );
@@ -309,10 +309,10 @@
         const p = polarToCartesian(i, item.score);
         return (
           '<rect x="' +
-          (p.x - 2.8).toFixed(1) +
+          (p.x - 2.6).toFixed(1) +
           '" y="' +
-          (p.y - 2.8).toFixed(1) +
-          '" width="5.6" height="5.6" fill="' +
+          (p.y - 2.6).toFixed(1) +
+          '" width="5.2" height="5.2" fill="' +
           polyStroke +
           '" stroke="#f6f4ec" stroke-width="1" />'
         );
@@ -328,7 +328,7 @@
       size +
       " " +
       size +
-      '" role="img" aria-label="Pentagon chart of 5 ethical indicators">' +
+      '" role="img" aria-label="8-indicator ethical balance chart">' +
       rings +
       axesAndLabels +
       '<polygon points="' +
@@ -353,18 +353,24 @@
     document.getElementById("footer-disclaimer-text").textContent =
       CONTENT.meta.footerDisclaimer;
 
-    // 1. OVERVIEW (Highlight key moral phrase in headline)
+    // 1. OVERVIEW (Hero + Scenario Briefing + 2 Stakeholders with Always-Visible Stakes & Risks)
     document.getElementById("hero-disclaimer").textContent = CONTENT.hero.disclaimerTag;
     document.getElementById("hero-eyebrow").textContent = CONTENT.hero.eyebrow;
 
     const headlineEl = document.getElementById("hero-headline");
     const hText = CONTENT.hero.headline || "";
     const targetPhrase = "moral choice.";
-    if (hText.toLowerCase().includes(targetPhrase)) {
-      const idx = hText.toLowerCase().indexOf(targetPhrase);
+    const fallbackPhrase = "moral choice";
+    const matchPhrase = hText.toLowerCase().includes(targetPhrase)
+      ? targetPhrase
+      : hText.toLowerCase().includes(fallbackPhrase)
+      ? fallbackPhrase
+      : "";
+    if (matchPhrase) {
+      const idx = hText.toLowerCase().indexOf(matchPhrase);
       const before = hText.slice(0, idx);
-      const match = hText.slice(idx, idx + targetPhrase.length);
-      const after = hText.slice(idx + targetPhrase.length);
+      const match = hText.slice(idx, idx + matchPhrase.length);
+      const after = hText.slice(idx + matchPhrase.length);
       headlineEl.innerHTML =
         escapeHtml(before) +
         '<span class="hl-mark">' +
@@ -378,16 +384,46 @@
     document.getElementById("hero-subtext").textContent = CONTENT.hero.subtext;
     document.getElementById("hero-primary-cta").innerHTML =
       escapeHtml(CONTENT.hero.primaryCta) + " &rarr;";
-    document.getElementById("hero-preview-title").textContent = CONTENT.hero.previewTitle;
+    document.getElementById("hero-secondary-cta").textContent =
+      CONTENT.hero.secondaryCta;
 
-    renderHeroPreview();
-
-    // 2. SCENARIO & FACTION CARDS (Concise upfront, stakes expandable)
-    document.getElementById("scenario-eyebrow").textContent = CONTENT.scenario.sectionEyebrow;
+    document.getElementById("scenario-eyebrow").textContent =
+      CONTENT.scenario.sectionEyebrow;
     document.getElementById("scenario-title").textContent = CONTENT.scenario.title;
     document.getElementById("scenario-context").textContent = CONTENT.scenario.context;
     document.getElementById("scenario-extended-context").textContent =
       CONTENT.scenario.extendedContext;
+
+    document.getElementById("stakeholders-grid").innerHTML =
+      CONTENT.scenario.stakeholders
+        .map(function (stk) {
+          return (
+            '<article class="stakeholder-card">' +
+            "<div>" +
+            '<div class="stk-head">' +
+            '<h3 class="stakeholder-name">' +
+            escapeHtml(stk.name) +
+            "</h3>" +
+            '<span class="stakeholder-role">' +
+            escapeHtml(stk.role) +
+            "</span>" +
+            "</div>" +
+            '<p class="stakeholder-desc">' +
+            escapeHtml(stk.description) +
+            "</p>" +
+            "</div>" +
+            '<div class="stakeholder-meta-box always-open">' +
+            "<p><strong>Goal:</strong> " +
+            escapeHtml(stk.goal) +
+            "</p>" +
+            "<p><strong>Risk:</strong> " +
+            escapeHtml(stk.risk) +
+            "</p>" +
+            "</div>" +
+            "</article>"
+          );
+        })
+        .join("");
 
     document.getElementById("scenario-pipeline-grid").innerHTML =
       CONTENT.scenario.pipelineSteps
@@ -408,260 +444,75 @@
         })
         .join("");
 
-    document.getElementById("stakeholders-grid").innerHTML = CONTENT.scenario.stakeholders
-      .map(function (stk) {
-        return (
-          '<article class="stakeholder-card">' +
-          "<div>" +
-          '<div class="stk-head">' +
-          '<h3 class="stakeholder-name">' +
-          escapeHtml(stk.name) +
-          "</h3>" +
-          '<span class="stakeholder-role">' +
-          escapeHtml(stk.role) +
-          "</span>" +
-          "</div>" +
-          '<p class="stakeholder-desc">' +
-          escapeHtml(stk.description) +
-          "</p>" +
-          "</div>" +
-          "<div>" +
-          '<div class="stk-actions-row">' +
-          '<button type="button" class="btn-utility stakeholder-preset-jump" data-preset-id="' +
-          escapeHtml(stk.linkedPresetId) +
-          '">' +
-          escapeHtml(stk.linkedPresetLabel) +
-          " &rarr;</button>" +
-          "</div>" +
-          '<details class="stk-details">' +
-          "<summary>[+] Stakes &amp; Risks</summary>" +
-          '<div class="stakeholder-meta-box">' +
-          "<p><strong>Goal:</strong> " +
-          escapeHtml(stk.priority) +
-          "</p>" +
-          "<p><strong>Risk:</strong> " +
-          escapeHtml(stk.risk) +
-          "</p>" +
-          "</div>" +
-          "</details>" +
-          "</div>" +
-          "</article>"
-        );
-      })
-      .join("");
+    // 2. SIMULATOR MULTIPLE-CHOICE CARDS SHELL
+    buildSimulatorLeversDom();
 
-    // 3. SIMULATOR SLIDERS SHELL
-    buildSimulatorSlidersDom();
-
-    // 4. MODEL & ETHICS
+    // 3. MODEL & ETHICS (Spreadsheet Tables + Grounding + APA References)
     const me = CONTENT.modelAndEthics;
-    document.getElementById("model-hypothetical-banner").textContent = me.hypotheticalBanner;
     document.getElementById("model-eyebrow").textContent = me.sectionEyebrow;
     document.getElementById("model-title").textContent = me.title;
-    document.getElementById("model-how-scoring-works").textContent = me.howScoringWorks;
     document.getElementById("model-formula-text").textContent = me.formulaText;
     document.getElementById("model-weight-explanation").textContent =
       me.weightSettingExplanation;
+    document.getElementById("model-hypothetical-banner").textContent =
+      me.hypotheticalBanner;
 
-    renderTransparencyTables();
-
-    document.getElementById("tradeoffs-grid").innerHTML = me.tradeOffs
-      .map(function (t) {
-        return (
-          '<article class="tradeoff-card">' +
-          '<h4 class="tradeoff-title">' +
-          escapeHtml(t.title) +
-          "</h4>" +
-          '<p class="tradeoff-summary">' +
-          escapeHtml(t.summary) +
-          "</p>" +
-          '<details class="tradeoff-more">' +
-          "<summary>[+] Model mechanics</summary>" +
-          '<p class="tradeoff-detail">' +
-          formatInlineCode(t.detail) +
-          "</p>" +
-          "</details>" +
-          "</article>"
-        );
-      })
-      .join("");
-
-    document.getElementById("course-concepts-grid").innerHTML = me.courseConcepts
-      .map(function (c) {
-        return (
-          '<article class="concept-card">' +
-          '<div class="concept-cat">' +
-          escapeHtml(c.category) +
-          "</div>" +
-          '<h4 class="concept-name">' +
-          escapeHtml(c.name) +
-          "</h4>" +
-          '<p class="concept-desc">' +
-          escapeHtml(c.howItShapesModel) +
-          "</p>" +
-          "</article>"
-        );
-      })
-      .join("");
-
-    document.getElementById("assumptions-list").innerHTML = me.assumptionsAndLimitations
-      .map(function (item) {
-        return "<li>" + escapeHtml(item) + "</li>";
-      })
-      .join("");
-
-    // 5. EVIDENCE (Compact expandable accordion rows)
-    document.getElementById("evidence-eyebrow").textContent = CONTENT.evidence.sectionEyebrow;
-    document.getElementById("evidence-title").textContent = CONTENT.evidence.title;
-    document.getElementById("evidence-subtitle").textContent = CONTENT.evidence.subtitle;
-
-    document.getElementById("evidence-cards-container").innerHTML = CONTENT.evidence.items
-      .map(function (ev, idx) {
-        return (
-          '<details class="disclosure-drawer evidence-item-drawer">' +
-          '<summary class="disclosure-summary">' +
-          "<span>[0" +
-          (idx + 1) +
-          "] " +
-          escapeHtml(ev.tag) +
-          "</span>" +
-          '<span class="disclosure-hint">' +
-          escapeHtml(ev.status) +
-          "</span>" +
-          "</summary>" +
-          '<div class="disclosure-body">' +
-          '<div class="ev-supports">Rule Link: ' +
-          escapeHtml(ev.supportsRules) +
-          "</div>" +
-          '<div class="ev-prompt-box">' +
-          escapeHtml(ev.placeholderPrompt) +
-          "</div>" +
-          '<p class="ev-draft"><strong>Draft:</strong> ' +
-          escapeHtml(ev.citationDraft) +
-          "</p>" +
-          '<p class="ev-takeaway">' +
-          escapeHtml(ev.keyTakeaway) +
-          "</p>" +
-          "</div>" +
-          "</details>"
-        );
-      })
-      .join("");
+    renderModelTablesAndReferences();
   }
 
   // --------------------------------------------------------------------------
-  // HERO PREVIEW CONSOLE
+  // SIMULATOR MULTIPLE-CHOICE CARDS (ALWAYS-VISIBLE DESCRIPTION & EXPLANATION)
   // --------------------------------------------------------------------------
-  function renderHeroPreview() {
-    const preset =
-      CONTENT.presets.find(function (p) {
-        return p.id === state.heroPresetId;
-      }) || CONTENT.presets[0];
-
-    const evalResult = evaluatePolicy(preset.values);
-
-    document.getElementById("hero-preset-tabs").innerHTML = CONTENT.presets
-      .map(function (p) {
-        const isActive = p.id === preset.id;
+  function buildImpactChipsHtml(weightsObj) {
+    return CONTENT.indicators
+      .map(function (ind) {
+        const w = Number((weightsObj && weightsObj[ind.id]) || 0);
+        return { label: ind.shortLabel || ind.name, weight: w };
+      })
+      .filter(function (x) {
+        return x.weight !== 0;
+      })
+      .map(function (x) {
+        const cls = x.weight > 0 ? "impact-up" : "impact-down";
+        const sign = x.weight > 0 ? "+" : "";
         return (
-          '<button type="button" class="lens-preset-btn ' +
-          (isActive ? "active" : "") +
-          '" data-hero-preset="' +
-          escapeHtml(p.id) +
+          '<span class="impact-chip ' +
+          cls +
           '">' +
-          escapeHtml(p.name) +
-          "</button>"
+          sign +
+          x.weight +
+          " " +
+          escapeHtml(x.label) +
+          "</span>"
         );
       })
       .join("");
-
-    document.getElementById("hero-radar-container").innerHTML = buildRadarSvg(
-      evalResult.indicators,
-      { size: 175 }
-    );
-
-    document.getElementById("hero-mini-bars").innerHTML = evalResult.indicators
-      .map(function (item) {
-        return (
-          '<div class="mini-bar-row">' +
-          '<div class="mini-bar-top">' +
-          '<span class="mini-bar-name">' +
-          escapeHtml(item.indicator.name.split(" ")[0]) +
-          "</span>" +
-          '<span class="mini-bar-val">' +
-          item.score +
-          "</span>" +
-          "</div>" +
-          '<div class="mini-bar-track">' +
-          '<div class="mini-bar-fill" style="width:' +
-          item.score +
-          "%; background:" +
-          escapeHtml(item.indicator.color) +
-          '"></div>' +
-          "</div>" +
-          "</div>"
-        );
-      })
-      .join("");
-
-    const activeRuleSummaryEl = document.getElementById("hero-active-rule-summary");
-    if (evalResult.triggeredRules.length > 0) {
-      const first = evalResult.triggeredRules[0].rule;
-      activeRuleSummaryEl.textContent =
-        "[!] " + first.name.toUpperCase() + " (" + formatSigned(first.delta) + ")";
-    } else {
-      activeRuleSummaryEl.textContent = "AVG SCORE: " + evalResult.averageScore + " / 100";
-    }
   }
 
-  // --------------------------------------------------------------------------
-  // SIMULATOR SLIDERS (CLEAN UPFRONT, [?] PROGRESSIVE DISCLOSURE)
-  // --------------------------------------------------------------------------
-  function buildSimulatorSlidersDom() {
+  function buildSimulatorLeversDom() {
     const container = document.getElementById("decision-variables-container");
     container.innerHTML = CONTENT.decisionVariables
       .map(function (v) {
-        const impactChips = CONTENT.indicators
-          .map(function (ind) {
-            const w = Number((ind.weights && ind.weights[v.id]) || 0);
-            return { shortName: ind.name.split(" ")[0], weight: w };
-          })
-          .filter(function (x) {
-            return Math.abs(x.weight) >= 10;
-          })
-          .map(function (x) {
-            const cls = x.weight > 0 ? "impact-up" : "impact-down";
-            const sign = x.weight > 0 ? "+" : "-";
-            return (
-              '<span class="impact-chip ' +
-              cls +
-              '">' +
-              sign +
-              escapeHtml(x.shortName) +
-              "</span>"
-            );
-          })
-          .join("");
-
-        const quickBtns = (v.quickOptions || [])
+        const selectedOpt = getSelectedOption(v, state.values[v.id]);
+        const optionButtonsHtml = v.options
           .map(function (opt) {
+            const isSelected = opt.id === selectedOpt.id;
             return (
-              '<button type="button" class="quick-opt-btn" data-var-id="' +
+              '<button type="button" class="mc-opt-btn ' +
+              (isSelected ? "selected" : "") +
+              '" data-var-id="' +
               escapeHtml(v.id) +
-              '" data-quick-val="' +
-              opt.value +
+              '" data-opt-id="' +
+              escapeHtml(opt.id) +
               '">' +
-              escapeHtml(opt.label) +
-              " [" +
-              opt.value +
-              "]</button>"
+              '<span class="mc-opt-code">' +
+              escapeHtml(opt.id) +
+              "</span> " +
+              escapeHtml(opt.shortLabel || opt.title) +
+              "</button>"
             );
           })
           .join("");
-
-        const currentVal = state.values[v.id];
-        const shortLow = v.shortLow || v.lowLabel;
-        const shortHigh = v.shortHigh || v.highLabel;
 
         return (
           '<div class="variable-card" id="var-card-' +
@@ -675,47 +526,33 @@
           '<h4 class="var-name">' +
           escapeHtml(v.name) +
           "</h4>" +
-          '<button type="button" class="var-help-btn" data-toggle-var-help="' +
-          escapeHtml(v.id) +
-          '" title="Toggle description and presets">[?]</button>' +
           "</div>" +
           '<span class="var-num-readout" id="val-' +
           escapeHtml(v.id) +
           '">' +
-          currentVal +
+          escapeHtml(selectedOpt.id) +
           "</span>" +
           "</div>" +
-          '<input type="range" min="0" max="100" step="1" value="' +
-          currentVal +
-          '" class="policy-slider" id="slider-' +
-          escapeHtml(v.id) +
-          '" data-var-id="' +
-          escapeHtml(v.id) +
-          '" aria-label="' +
+          '<p class="var-desc always-visible">' +
+          escapeHtml(v.summary) +
+          "</p>" +
+          '<div class="mc-options-group" role="radiogroup" aria-label="' +
           escapeHtml(v.name) +
-          '" />' +
-          '<div class="var-endpoints">' +
-          "<span>" +
-          escapeHtml(shortLow) +
-          "</span>" +
-          "<span>" +
-          escapeHtml(shortHigh) +
-          "</span>" +
+          '">' +
+          optionButtonsHtml +
           "</div>" +
-          '<div class="var-drawer hidden" id="drawer-' +
+          '<div class="var-impacts-mini" id="impacts-' +
           escapeHtml(v.id) +
           '">' +
-          '<p class="var-desc">' +
-          escapeHtml(v.description) +
-          "</p>" +
-          '<div class="var-quick-row">' +
-          '<div class="quick-tier-btns">' +
-          quickBtns +
+          buildImpactChipsHtml(selectedOpt.weights) +
           "</div>" +
-          '<div class="var-impacts-mini">' +
-          impactChips +
-          "</div>" +
-          "</div>" +
+          '<div class="var-option-explanation" id="explain-' +
+          escapeHtml(v.id) +
+          '">' +
+          "<strong>Explanation (" +
+          escapeHtml(selectedOpt.id) +
+          "):</strong> " +
+          escapeHtml(selectedOpt.explanation) +
           "</div>" +
           "</div>"
         );
@@ -723,31 +560,33 @@
       .join("");
   }
 
-  function syncSliderControlsUi() {
+  function syncLeverControlsUi() {
     CONTENT.decisionVariables.forEach(function (v) {
-      const val = state.values[v.id];
-      const slider = document.getElementById("slider-" + v.id);
+      const selectedOpt = getSelectedOption(v, state.values[v.id]);
       const readout = document.getElementById("val-" + v.id);
-      const drawer = document.getElementById("drawer-" + v.id);
-      const helpBtn = document.querySelector(
-        '[data-toggle-var-help="' + v.id + '"]'
-      );
+      const impactsEl = document.getElementById("impacts-" + v.id);
+      const explainEl = document.getElementById("explain-" + v.id);
 
-      if (slider && Number(slider.value) !== val) {
-        slider.value = String(val);
+      if (readout) readout.textContent = selectedOpt.id;
+      if (impactsEl) {
+        const chips = buildImpactChipsHtml(selectedOpt.weights);
+        impactsEl.innerHTML =
+          chips || '<span class="quiet-meta">Neutral direct effect (0)</span>';
       }
-      if (readout) readout.textContent = String(val);
+      if (explainEl) {
+        explainEl.innerHTML =
+          "<strong>Explanation (" +
+          escapeHtml(selectedOpt.id) +
+          "):</strong> " +
+          escapeHtml(selectedOpt.explanation);
+      }
 
-      const isOpen = Boolean(state.openVarHelp[v.id]);
-      if (drawer) drawer.classList.toggle("hidden", !isOpen);
-      if (helpBtn) helpBtn.classList.toggle("open", isOpen);
-
-      const quickBtns = document.querySelectorAll(
-        '.quick-opt-btn[data-var-id="' + v.id + '"]'
+      const btns = document.querySelectorAll(
+        '.mc-opt-btn[data-var-id="' + v.id + '"]'
       );
-      quickBtns.forEach(function (btn) {
-        const qVal = Number(btn.getAttribute("data-quick-val"));
-        btn.classList.toggle("selected", qVal === val);
+      btns.forEach(function (btn) {
+        const optId = btn.getAttribute("data-opt-id");
+        btn.classList.toggle("selected", optId === selectedOpt.id);
       });
     });
   }
@@ -755,16 +594,26 @@
   // --------------------------------------------------------------------------
   // SIMULATOR DASHBOARD RENDER
   // --------------------------------------------------------------------------
-  function renderSimulatorDashboard() {
-    syncSliderControlsUi();
+  function detectMatchingPresetId(values) {
+    const found = CONTENT.presets.find(function (p) {
+      return CONTENT.decisionVariables.every(function (v) {
+        return p.values[v.id] === values[v.id];
+      });
+    });
+    return found ? found.id : null;
+  }
 
+  function renderSimulatorDashboard() {
+    syncLeverControlsUi();
+
+    state.activePresetId = detectMatchingPresetId(state.values);
     const activePreset = CONTENT.presets.find(function (p) {
       return p.id === state.activePresetId;
     });
 
     document.getElementById("active-preset-badge").textContent = activePreset
-      ? activePreset.name.toUpperCase()
-      : "CUSTOM POLICY";
+      ? (activePreset.code + ": " + activePreset.name).toUpperCase()
+      : "CUSTOM POLICY CONFIGURATION";
 
     document.getElementById("simulator-presets-grid").innerHTML = CONTENT.presets
       .map(function (p) {
@@ -776,20 +625,19 @@
           escapeHtml(p.id) +
           '">' +
           (isAct ? "▸ " : "") +
-          escapeHtml(p.name) +
+          escapeHtml(p.code + " · " + p.name) +
           "</button>"
         );
       })
       .join("");
 
-    const rationaleBox = document.getElementById("preset-rationale-box");
-    rationaleBox.textContent = activePreset
+    document.getElementById("preset-rationale-box").textContent = activePreset
       ? activePreset.rationale
-      : "Sliders manually customized. Open Compare Policies below to save and benchmark this run.";
+      : "Custom option combination selected across V1–V8. Inspect triggered interaction rules on the right or save this run in Compare Policies below.";
 
     const evalResult = evaluatePolicy(state.values);
 
-    // 1. Render 5 Clean, High-Contrast Meters
+    // 1. Render 8 Segmented Outcome Meters (Keeping retro meter format + updated descriptions)
     document.getElementById("consequence-indicators-container").innerHTML =
       evalResult.indicators
         .map(function (item) {
@@ -808,13 +656,14 @@
             (isSelected ? "selected" : "") +
             '" data-select-indicator="' +
             escapeHtml(ind.id) +
-            '" role="button" tabindex="0" title="Click to inspect calculation">' +
+            '" role="button" tabindex="0" title="Click to inspect math trace">' +
             '<div class="ind-header">' +
             '<h4 class="ind-title">' +
+            '<span class="ind-code-tag">' +
+            escapeHtml(ind.code) +
+            "</span> " +
             escapeHtml(ind.name) +
-            ' <span class="ind-subtitle-inline">· ' +
-            escapeHtml(ind.subtitle) +
-            "</span></h4>" +
+            "</h4>" +
             '<div class="ind-score-cluster">' +
             '<span class="delta-tag ' +
             deltaCls +
@@ -841,12 +690,15 @@
             escapeHtml(ind.color) +
             '"></div>' +
             "</div>" +
+            '<p class="ind-desc">' +
+            escapeHtml(ind.description) +
+            "</p>" +
             "</div>"
           );
         })
         .join("");
 
-    // 2. Render Click-to-Inspect Math Console (only visible when an indicator is selected!)
+    // 2. Click-to-Inspect Math Console
     const inspectorEl = document.getElementById("formula-inspector-card");
     if (state.inspectedIndicatorId && evalResult.byId[state.inspectedIndicatorId]) {
       inspectorEl.classList.remove("hidden");
@@ -855,21 +707,16 @@
       inspectorEl.classList.add("hidden");
     }
 
-    // 3. Highlighted Active Event Alerts (Only triggered rules pop up!)
+    // 3. Highlighted Active Event Alerts
     const alertsStrip = document.getElementById("active-alerts-strip");
     alertsStrip.innerHTML = evalResult.triggeredRules
       .map(function (entry) {
         const rule = entry.rule;
-        const isBonus = rule.delta > 0;
+        const isBonus = isRuleNetBonus(rule.deltas);
         const cardCls = isBonus ? "event-alert-bonus" : "event-alert-penalty";
         const badgeCls = isBonus ? "event-badge-bonus" : "event-badge-penalty";
         const symbol = isBonus ? "[+]" : "[!]";
-        const targetInd = CONTENT.indicators.find(function (i) {
-          return i.id === rule.targetIndicatorId;
-        });
-        const targetShort = targetInd
-          ? targetInd.name.split(" ")[0].toUpperCase()
-          : rule.targetIndicatorId.toUpperCase();
+        const deltaSummary = formatRuleDeltasSummary(rule.deltas).toUpperCase();
 
         return (
           '<details class="event-alert-card ' +
@@ -882,9 +729,9 @@
           '">' +
           symbol +
           " " +
-          formatSigned(rule.delta) +
-          " " +
-          escapeHtml(targetShort) +
+          escapeHtml(rule.code) +
+          " · " +
+          escapeHtml(deltaSummary) +
           "</span>" +
           escapeHtml(rule.name.toUpperCase()) +
           "</span>" +
@@ -893,14 +740,14 @@
           '<p class="event-alert-why"><strong>' +
           escapeHtml(rule.conditionSummary) +
           ":</strong> " +
-          escapeHtml(rule.justification) +
+          escapeHtml(rule.explanation || rule.justification) +
           "</p>" +
           "</details>"
         );
       })
       .join("");
 
-    // 4. Full 4-Rules List Inside Collapsed Drawer
+    // 4. Full 8-Branch Interaction List Inside Drawer
     document.getElementById("triggered-count-badge").textContent =
       evalResult.triggeredRules.length +
       " / " +
@@ -912,7 +759,7 @@
         .map(function (entry) {
           const rule = entry.rule;
           const isTriggered = entry.triggered;
-          const isBonus = rule.delta > 0;
+          const isBonus = isRuleNetBonus(rule.deltas);
           const cardCls = isTriggered
             ? isBonus
               ? "triggered-bonus"
@@ -924,12 +771,7 @@
               : "status-penalty"
             : "status-standby";
           const badgeText = isTriggered ? "Active" : "Standby";
-          const targetInd = CONTENT.indicators.find(function (i) {
-            return i.id === rule.targetIndicatorId;
-          });
-          const targetShort = targetInd
-            ? targetInd.name.split(" ")[0]
-            : rule.targetIndicatorId;
+          const deltaSummary = formatRuleDeltasSummary(rule.deltas);
           const deltaColor = isBonus ? "color:#2b6332" : "color:#a83322";
 
           return (
@@ -943,15 +785,13 @@
             '">' +
             badgeText +
             "</span>" +
-            escapeHtml(rule.name) +
+            escapeHtml(rule.code + ": " + rule.name) +
             "</div>" +
             '<div class="int-right-actions">' +
             '<span class="int-delta" style="' +
             deltaColor +
             '">' +
-            formatSigned(rule.delta) +
-            " " +
-            escapeHtml(targetShort) +
+            escapeHtml(deltaSummary) +
             "</span>" +
             '<button type="button" class="demo-rule-btn" data-demo-rule="' +
             escapeHtml(rule.id) +
@@ -969,76 +809,81 @@
         })
         .join("");
 
-    // 5. Secondary Radar & Comparison
-    document.getElementById("radar-mean-hint").textContent =
-      "AVG " + evalResult.averageScore + "/100";
+    // 5. Secondary Radar & Comparison (No composite average score per V6 assumption!)
+    const sorted = evalResult.indicators.slice().sort(function (a, b) {
+      return b.score - a.score;
+    });
+    const highest = sorted[0];
+    const lowest = sorted[sorted.length - 1];
+
+    document.getElementById("radar-range-hint").textContent =
+      "SPAN " + lowest.score + "–" + highest.score;
 
     document.getElementById("sim-radar-container").innerHTML = buildRadarSvg(
       evalResult.indicators,
-      { size: 200 }
+      { size: 225 }
     );
 
-    const highest = evalResult.indicators.slice().sort(function (a, b) {
-      return b.score - a.score;
-    })[0];
-    const lowest = evalResult.indicators.slice().sort(function (a, b) {
-      return a.score - b.score;
-    })[0];
-
     document.getElementById("radar-summary-stats").innerHTML =
-      "<div><strong>AVG:</strong> " +
-      evalResult.averageScore +
-      "/100</div>" +
-      "<div><strong>PEAK:</strong> " +
+      "<div><strong>HIGHEST:</strong> " +
       escapeHtml(highest.indicator.name) +
       " (" +
       highest.score +
-      ")</div>" +
-      "<div><strong>WEAKEST:</strong> " +
+      "/100)</div>" +
+      "<div><strong>LOWEST:</strong> " +
       escapeHtml(lowest.indicator.name) +
       " (" +
       lowest.score +
-      ")</div>";
+      "/100)</div>" +
+      "<div><strong>ACTIVE INTERACTIONS:</strong> " +
+      (evalResult.triggeredRules.length > 0
+        ? evalResult.triggeredRules
+            .map(function (r) {
+              return escapeHtml(r.rule.code);
+            })
+            .join(", ")
+        : "None") +
+      "</div>";
 
     renderComparisonTable(evalResult);
   }
 
   function renderFormulaInspector(inspected) {
     const ind = inspected.indicator;
-    const sliderOffsetPts = inspected.baseSum - inspected.baseline;
     const eqString =
-      "50 (base) " +
-      (sliderOffsetPts >= 0 ? "+ " : "- ") +
-      Math.abs(sliderOffsetPts).toFixed(1) +
-      " (levers) " +
+      "clamp( 50 (base) " +
+      (inspected.directSum >= 0 ? "+ " : "- ") +
+      Math.abs(inspected.directSum) +
+      " (V1–V8) " +
       (inspected.interactionSum !== 0
         ? (inspected.interactionSum > 0 ? "+ " : "- ") +
           Math.abs(inspected.interactionSum) +
-          " (rules) "
+          " (INT) "
         : "") +
-      "= " +
+      ", 0, 100 ) = " +
       inspected.score +
-      " / 100";
+      " / 100" +
+      (inspected.unclamped !== inspected.score
+        ? " [raw: " + inspected.unclamped + "]"
+        : "");
 
     const contribHtml = inspected.contributions
       .map(function (c) {
         const cls =
-          c.points > 0.05
+          c.points > 0
             ? "contrib-pos"
-            : c.points < -0.05
+            : c.points < 0
             ? "contrib-neg"
             : "contrib-zero";
         return (
           '<div class="contrib-item">' +
           '<span class="contrib-name">' +
-          escapeHtml(c.code + " " + c.name) +
-          " [" +
-          c.sliderVal +
-          "]</span>" +
+          escapeHtml(c.optionId + " · " + c.name) +
+          "</span>" +
           '<span class="contrib-val ' +
           cls +
           '">' +
-          formatSigned(c.points, 1) +
+          formatSigned(c.points) +
           "</span>" +
           "</div>"
         );
@@ -1047,16 +892,16 @@
 
     const activeInteractionItems = inspected.activeRules
       .map(function (ar) {
-        const cls = ar.rule.delta > 0 ? "contrib-pos" : "contrib-neg";
+        const cls = ar.delta > 0 ? "contrib-pos" : "contrib-neg";
         return (
           '<div class="contrib-item">' +
-          '<span class="contrib-name">Rule: ' +
-          escapeHtml(ar.rule.name) +
+          '<span class="contrib-name">' +
+          escapeHtml(ar.rule.code + " · " + ar.rule.name) +
           "</span>" +
           '<span class="contrib-val ' +
           cls +
           '">' +
-          formatSigned(ar.rule.delta, 1) +
+          formatSigned(ar.delta) +
           "</span>" +
           "</div>"
         );
@@ -1066,7 +911,7 @@
     document.getElementById("formula-inspector-card").innerHTML =
       '<div class="inspector-top">' +
       '<span class="inspector-kicker">MATH TRACE · ' +
-      escapeHtml(ind.name.toUpperCase()) +
+      escapeHtml(ind.code + " " + ind.name.toUpperCase()) +
       "</span>" +
       '<button type="button" class="inspector-close-btn" id="close-inspector-btn">[x] Hide</button>' +
       "</div>" +
@@ -1076,7 +921,7 @@
       escapeHtml(ind.pillarTag) +
       ")</p>" +
       '<div class="inspector-equation">' +
-      eqString +
+      escapeHtml(eqString) +
       "</div>" +
       '<div class="inspector-breakdown-grid">' +
       contribHtml +
@@ -1109,7 +954,8 @@
     if (state.compareMode === "presets") {
       CONTENT.presets.forEach(function (p) {
         columns.push({
-          title: p.name,
+          title: p.code,
+          subtitle: p.name,
           values: p.values,
           evalResult: evaluatePolicy(p.values)
         });
@@ -1126,7 +972,13 @@
 
     const headerCells = columns
       .map(function (col) {
-        return '<th class="num-cell">' + escapeHtml(col.title) + "</th>";
+        return (
+          '<th class="num-cell" title="' +
+          escapeHtml(col.subtitle || col.title) +
+          '">' +
+          escapeHtml(col.title) +
+          "</th>"
+        );
       })
       .join("");
 
@@ -1138,7 +990,13 @@
             return '<td class="num-cell"><strong>' + score + "</strong></td>";
           })
           .join("");
-        return "<tr><td><strong>" + escapeHtml(ind.name) + "</strong></td>" + cells + "</tr>";
+        return (
+          "<tr><td><strong>" +
+          escapeHtml(ind.code + " · " + ind.name) +
+          "</strong></td>" +
+          cells +
+          "</tr>"
+        );
       })
       .join("");
 
@@ -1146,12 +1004,16 @@
       .map(function (v) {
         const cells = columns
           .map(function (col) {
-            return '<td class="num-cell">' + Number(col.values[v.id] ?? 50) + "</td>";
+            return (
+              '<td class="num-cell"><code>' +
+              escapeHtml(col.values[v.id] || "-") +
+              "</code></td>"
+            );
           })
           .join("");
         return (
           "<tr><td>" +
-          escapeHtml(v.code + " " + v.name) +
+          escapeHtml(v.code + " · " + v.name) +
           "</td>" +
           cells +
           "</tr>"
@@ -1166,95 +1028,116 @@
 
     document.getElementById("comparison-table-container").innerHTML =
       '<table class="data-table">' +
-      "<thead><tr><th>Metric / Lever</th>" +
+      "<thead><tr><th>Indicator / Policy Lever</th>" +
       headerCells +
       "</tr></thead>" +
       "<tbody>" +
       '<tr class="table-group-divider"><td colspan="' +
       (columns.length + 1) +
-      '">Outcomes (0–100)</td></tr>' +
+      '">Outcome Indicators (0–100, Baseline = 50)</td></tr>' +
       indicatorRows +
       '<tr class="table-group-divider"><td colspan="' +
       (columns.length + 1) +
-      '">Policy Levers (0–100)</td></tr>' +
+      '">Selected Policy Options (V1–V8)</td></tr>' +
       variableRows +
       "</tbody></table>" +
       emptyNotice;
   }
 
   // --------------------------------------------------------------------------
-  // TRANSPARENCY DOCUMENTATION TABLES
+  // MODEL & ETHICS SPREADSHEET TABLES + INTEGRATED APA REFERENCES
   // --------------------------------------------------------------------------
-  function renderTransparencyTables() {
-    const indHeaders = CONTENT.indicators
-      .map(function (ind) {
-        return '<th class="num-cell">' + escapeHtml(ind.name.split(" ")[0]) + "</th>";
-      })
-      .join("");
+  function renderRefListHtml(refs) {
+    if (!Array.isArray(refs) || refs.length === 0) return "";
+    return (
+      '<ul class="sheet-ref-list">' +
+      refs
+        .map(function (r) {
+          return "<li>" + escapeHtml(r) + "</li>";
+        })
+        .join("") +
+      "</ul>"
+    );
+  }
 
-    const weightRows = CONTENT.decisionVariables
+  function renderModelTablesAndReferences() {
+    const me = CONTENT.modelAndEthics;
+
+    // 1. Direct Rules Spreadsheet Table (All Main Rules columns except Col D Explanation per Option)
+    const directRowsHtml = CONTENT.decisionVariables
       .map(function (v) {
-        const cells = CONTENT.indicators
-          .map(function (ind) {
-            const w = Number((ind.weights && ind.weights[v.id]) || 0);
-            const style =
-              w > 0
-                ? "color:#2b6332;font-weight:700;"
-                : w < 0
-                ? "color:#a83322;font-weight:700;"
-                : "color:#5c5a52;";
-            return (
-              '<td class="num-cell" style="' +
-              style +
-              '">' +
-              (w > 0 ? "+" + w : String(w)) +
-              "</td>"
-            );
-          })
-          .join("");
         return (
-          "<tr><td><strong>" +
-          escapeHtml(v.code + " · " + v.name) +
-          "</strong></td>" +
-          cells +
+          "<tr>" +
+          '<td class="sheet-col-var"><div class="sheet-var-heading">' +
+          nl2brEscaped(v.tableHeading) +
+          '</div><div class="sheet-tension-tag">' +
+          escapeHtml(v.ethicalTension) +
+          "</div></td>" +
+          '<td class="sheet-col-desc">' +
+          escapeHtml(v.description) +
+          "</td>" +
+          '<td class="sheet-col-dir mono-pre">' +
+          nl2brEscaped(v.directionOfEffect) +
+          "</td>" +
+          '<td class="sheet-col-weights mono-pre">' +
+          nl2brEscaped(v.numericalWeightsText) +
+          "</td>" +
+          '<td class="sheet-col-just">' +
+          escapeHtml(v.justification) +
+          "</td>" +
+          '<td class="sheet-col-assump">' +
+          escapeHtml(v.assumptions) +
+          "</td>" +
+          '<td class="sheet-col-refs">' +
+          renderRefListHtml(v.references) +
+          "</td>" +
           "</tr>"
         );
       })
       .join("");
 
-    document.getElementById("weight-matrix-table-wrap").innerHTML =
-      '<table class="data-table">' +
-      "<thead><tr><th>Policy Lever (Max Shift at 100 vs 50)</th>" +
-      indHeaders +
+    document.getElementById("main-rules-table-wrap").innerHTML =
+      '<table class="data-table model-sheet-table">' +
+      "<thead><tr>" +
+      "<th>Var &amp; Options</th>" +
+      "<th>Variable Description</th>" +
+      "<th>Direction of Effect</th>" +
+      "<th>Numerical Weights (Values)</th>" +
+      "<th>Justification</th>" +
+      "<th>Assumptions &amp; Limitations</th>" +
+      "<th>References</th>" +
       "</tr></thead>" +
       "<tbody>" +
-      weightRows +
+      directRowsHtml +
       "</tbody></table>";
 
-    const intRows = CONTENT.interactions
-      .map(function (rule) {
-        const targetInd = CONTENT.indicators.find(function (i) {
-          return i.id === rule.targetIndicatorId;
-        });
-        const targetName = targetInd ? targetInd.name.split(" ")[0] : rule.targetIndicatorId;
-        const deltaStr =
-          (rule.delta > 0 ? "+" : "") + rule.delta + " " + targetName;
+    // 2. Pairwise Interaction Rules Spreadsheet Table (INT1–INT6)
+    const intRowsHtml = (CONTENT.interactionFamilies || [])
+      .map(function (fam) {
         return (
           "<tr>" +
-          "<td><strong>" +
-          escapeHtml(rule.name) +
-          "</strong></td>" +
-          "<td><code>" +
-          escapeHtml(rule.pairLabel) +
-          "</code></td>" +
-          "<td><code>" +
-          escapeHtml(rule.conditionSummary) +
-          "</code></td>" +
-          "<td><strong>" +
-          escapeHtml(deltaStr) +
-          "</strong></td>" +
-          "<td>" +
-          escapeHtml(rule.justification) +
+          '<td class="sheet-col-var"><div class="sheet-var-heading">' +
+          nl2brEscaped(fam.tableHeading) +
+          '</div><div class="sheet-tension-tag">' +
+          escapeHtml(fam.ethicalTension) +
+          "</div></td>" +
+          '<td class="sheet-col-desc">' +
+          escapeHtml(fam.description) +
+          "</td>" +
+          '<td class="sheet-col-dir mono-pre">' +
+          nl2brEscaped(fam.directionOfEffect) +
+          "</td>" +
+          '<td class="sheet-col-weights mono-pre">' +
+          nl2brEscaped(fam.numericalWeightsText) +
+          "</td>" +
+          '<td class="sheet-col-just">' +
+          escapeHtml(fam.justification) +
+          "</td>" +
+          '<td class="sheet-col-assump">' +
+          escapeHtml(fam.assumptions) +
+          "</td>" +
+          '<td class="sheet-col-refs">' +
+          renderRefListHtml(fam.references) +
           "</td>" +
           "</tr>"
         );
@@ -1262,16 +1145,171 @@
       .join("");
 
     document.getElementById("interactions-doc-table-wrap").innerHTML =
-      '<table class="data-table">' +
+      '<table class="data-table model-sheet-table">' +
       "<thead><tr>" +
-      "<th>Rule</th>" +
-      "<th>Variable Pair</th>" +
-      "<th>Trigger</th>" +
-      "<th>Effect</th>" +
+      "<th>Pairwise Interaction (INT1&ndash;INT6)</th>" +
+      "<th>Interaction Description</th>" +
+      "<th>Direction of Effect</th>" +
+      "<th>Numerical Weights (Values)</th>" +
       "<th>Justification</th>" +
+      "<th>Assumptions &amp; Limitations</th>" +
+      "<th>References</th>" +
       "</tr></thead>" +
       "<tbody>" +
-      intRows +
+      intRowsHtml +
+      "</tbody></table>";
+
+    // 3. Grounding, Assumptions, Surprising Trade-Offs & Boundaries (Page 3)
+    document.getElementById("grounding-sections-container").innerHTML = (
+      me.groundingSections || []
+    )
+      .map(function (g) {
+        return (
+          '<article class="concept-card grounding-card">' +
+          '<div class="concept-cat">' +
+          escapeHtml(g.section) +
+          "</div>" +
+          '<h4 class="concept-name">' +
+          escapeHtml(g.subtopic) +
+          "</h4>" +
+          '<p class="concept-desc">' +
+          escapeHtml(g.detail) +
+          "</p>" +
+          "</article>"
+        );
+      })
+      .join("");
+
+    // 4. Key Assumptions & Limitations Matrix
+    document.getElementById("assumptions-table-wrap").innerHTML =
+      '<table class="data-table">' +
+      "<thead><tr><th>Assumption / Limitation</th><th>Scope</th><th>Model Implementation</th><th>Explanation &amp; Implications</th></tr></thead>" +
+      "<tbody>" +
+      (me.assumptionsTable || [])
+        .map(function (a) {
+          return (
+            "<tr>" +
+            "<td><strong>" +
+            escapeHtml(a.title) +
+            "</strong></td>" +
+            "<td><code>" +
+            escapeHtml(a.scope) +
+            "</code></td>" +
+            "<td>" +
+            escapeHtml(a.implementation) +
+            "</td>" +
+            "<td>" +
+            escapeHtml(a.explanation) +
+            "</td>" +
+            "</tr>"
+          );
+        })
+        .join("") +
+      "</tbody></table>";
+
+    // 5. Worked Preset Benchmarks Table (Live-Evaluated)
+    const indShortHeaders = CONTENT.indicators
+      .map(function (ind) {
+        return '<th class="num-cell">' + escapeHtml(ind.code + " " + ind.shortLabel) + "</th>";
+      })
+      .join("");
+
+    const benchRows = CONTENT.presets
+      .map(function (p) {
+        const res = evaluatePolicy(p.values);
+        const optSummary = CONTENT.decisionVariables
+          .map(function (v) {
+            return p.values[v.id];
+          })
+          .join(", ");
+        const trigSummary =
+          res.triggeredRules.length > 0
+            ? res.triggeredRules
+                .map(function (t) {
+                  return t.rule.code;
+                })
+                .join(", ")
+            : "None";
+        const scoreCells = CONTENT.indicators
+          .map(function (ind) {
+            return '<td class="num-cell"><strong>' + res.byId[ind.id].score + "</strong></td>";
+          })
+          .join("");
+        return (
+          "<tr>" +
+          "<td><strong>" +
+          escapeHtml(p.code + ": " + p.name) +
+          '</strong><div class="quiet-meta">' +
+          escapeHtml(optSummary) +
+          "</div></td>" +
+          "<td><code>" +
+          escapeHtml(trigSummary) +
+          "</code></td>" +
+          scoreCells +
+          "<td>" +
+          escapeHtml(p.rationale) +
+          "</td>" +
+          "</tr>"
+        );
+      })
+      .join("");
+
+    document.getElementById("preset-benchmarks-table-wrap").innerHTML =
+      '<table class="data-table">' +
+      "<thead><tr><th>Preset Configuration</th><th>Triggered Rules</th>" +
+      indShortHeaders +
+      "<th>Key Takeaway</th></tr></thead>" +
+      "<tbody>" +
+      benchRows +
+      "</tbody></table>";
+
+    // 6. Course Concepts Applied
+    document.getElementById("course-concepts-grid").innerHTML = (
+      me.courseConcepts || []
+    )
+      .map(function (c) {
+        return (
+          '<article class="concept-card">' +
+          '<div class="concept-cat">' +
+          escapeHtml(c.category) +
+          "</div>" +
+          '<h4 class="concept-name">' +
+          escapeHtml(c.name) +
+          "</h4>" +
+          '<p class="concept-desc">' +
+          escapeHtml(c.howItShapesModel) +
+          "</p>" +
+          "</article>"
+        );
+      })
+      .join("");
+
+    // 7. Consolidated APA References (28 Verified Sources)
+    const refs = me.references || [];
+    document.getElementById("references-count-badge").textContent =
+      refs.length + " Sources";
+
+    document.getElementById("references-table-wrap").innerHTML =
+      '<table class="data-table">' +
+      "<thead><tr><th>#</th><th>Category</th><th>Full Reference (APA)</th></tr></thead>" +
+      "<tbody>" +
+      refs
+        .map(function (r) {
+          return (
+            "<tr>" +
+            '<td class="num-cell"><strong>' +
+            r.num +
+            "</strong></td>" +
+            "<td><span class=\"ref-cat-badge\">" +
+            escapeHtml(r.category) +
+            "</span></td>" +
+            "<td>" +
+            escapeHtml(r.citation) +
+            "</td>" +
+            "</tr>"
+          );
+        })
+        .join("") +
       "</tbody></table>";
   }
 
@@ -1279,7 +1317,7 @@
   // NAVIGATION & INTERACTIONS
   // --------------------------------------------------------------------------
   function switchTab(tabId, skipScroll) {
-    const validTabs = ["overview", "scenario", "simulator", "model", "evidence"];
+    const validTabs = ["overview", "simulator", "model"];
     if (validTabs.indexOf(tabId) === -1) return;
 
     state.activeTab = tabId;
@@ -1329,25 +1367,7 @@
       const targetTabEl = e.target.closest("[data-tab-target]");
       if (targetTabEl) {
         e.preventDefault();
-        const dest = targetTabEl.getAttribute("data-tab-target");
-        if (targetTabEl.classList.contains("console-jump-btn")) {
-          applyPreset(state.heroPresetId);
-        }
-        switchTab(dest);
-        return;
-      }
-
-      const heroPresetBtn = e.target.closest("[data-hero-preset]");
-      if (heroPresetBtn) {
-        state.heroPresetId = heroPresetBtn.getAttribute("data-hero-preset");
-        renderHeroPreview();
-        return;
-      }
-
-      const stakeholderJump = e.target.closest(".stakeholder-preset-jump");
-      if (stakeholderJump) {
-        applyPreset(stakeholderJump.getAttribute("data-preset-id"));
-        switchTab("simulator");
+        switchTab(targetTabEl.getAttribute("data-tab-target"));
         return;
       }
 
@@ -1357,20 +1377,11 @@
         return;
       }
 
-      const varHelpBtn = e.target.closest("[data-toggle-var-help]");
-      if (varHelpBtn) {
-        const vid = varHelpBtn.getAttribute("data-toggle-var-help");
-        state.openVarHelp[vid] = !state.openVarHelp[vid];
-        syncSliderControlsUi();
-        return;
-      }
-
-      const quickOptBtn = e.target.closest(".quick-opt-btn");
-      if (quickOptBtn) {
-        const varId = quickOptBtn.getAttribute("data-var-id");
-        const val = Number(quickOptBtn.getAttribute("data-quick-val"));
-        state.values[varId] = clamp(val, 0, 100);
-        state.activePresetId = null;
+      const mcOptBtn = e.target.closest(".mc-opt-btn");
+      if (mcOptBtn) {
+        const varId = mcOptBtn.getAttribute("data-var-id");
+        const optId = mcOptBtn.getAttribute("data-opt-id");
+        state.values[varId] = optId;
         renderSimulatorDashboard();
         return;
       }
@@ -1398,32 +1409,17 @@
         });
         if (foundRule && foundRule.demoValues) {
           state.values = Object.assign({}, foundRule.demoValues);
-          state.activePresetId = null;
-          state.inspectedIndicatorId = foundRule.targetIndicatorId;
+          const firstTarget = Object.keys(foundRule.deltas || {})[0] || null;
+          state.inspectedIndicatorId = firstTarget;
           renderSimulatorDashboard();
         }
       }
     });
 
     document
-      .getElementById("decision-variables-container")
-      .addEventListener("input", function (e) {
-        if (e.target && e.target.classList.contains("policy-slider")) {
-          const varId = e.target.getAttribute("data-var-id");
-          state.values[varId] = clamp(Number(e.target.value), 0, 100);
-          state.activePresetId = null;
-          renderSimulatorDashboard();
-        }
-      });
-
-    document
       .getElementById("reset-neutral-btn")
       .addEventListener("click", function () {
-        CONTENT.decisionVariables.forEach(function (v) {
-          state.values[v.id] = 50;
-        });
-        state.activePresetId = null;
-        renderSimulatorDashboard();
+        applyPreset(CONTENT.presets[0].id);
       });
 
     const fullPageBtn = document.getElementById("toggle-all-sections");
@@ -1459,7 +1455,7 @@
           return p.id === state.activePresetId;
         });
         const defaultName = activePreset
-          ? activePreset.name
+          ? activePreset.code
           : "Run #" + (state.savedSnapshots.length + 1);
         const name = (inputEl.value || "").trim() || defaultName;
 
@@ -1485,15 +1481,6 @@
         persistSavedSnapshots();
         renderSimulatorDashboard();
       });
-
-    const toggleEvBtn = document.getElementById("toggle-all-evidence");
-    toggleEvBtn.addEventListener("click", function () {
-      state.allEvidenceOpen = !state.allEvidenceOpen;
-      document.querySelectorAll(".evidence-item-drawer").forEach(function (el) {
-        el.open = state.allEvidenceOpen;
-      });
-      toggleEvBtn.textContent = state.allEvidenceOpen ? "Collapse All" : "Expand All";
-    });
   }
 
   // --------------------------------------------------------------------------

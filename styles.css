@@ -1856,11 +1856,237 @@ body.full-page-mode .section-next-bar {
 }
 
 /* ============================================================================
+   V6 EXTENSIONS: MERGED OVERVIEW, MULTIPLE-CHOICE LEVERS, & MODEL SHEET TABLES
+   ============================================================================ */
+.overview-split-grid {
+  grid-template-columns: 0.92fr 1.18fr;
+  align-items: start;
+  gap: 2.15rem;
+  min-height: auto;
+  padding-top: 0.5rem;
+}
+
+.overview-scenario-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.overview-briefing-card {
+  margin-bottom: 0;
+  padding: 1.2rem 1.35rem;
+}
+
+.overview-scenario-title {
+  font-size: clamp(1.3rem, 2.1vw, 1.68rem);
+  margin-bottom: 0.55rem;
+}
+
+.overview-lead {
+  font-size: 0.94rem;
+  margin-bottom: 0.65rem;
+}
+
+.overview-extended {
+  font-size: 0.87rem;
+  margin-bottom: 0;
+}
+
+.overview-scenario-col .stakeholders-grid {
+  margin-bottom: 0;
+}
+
+.stakeholder-meta-box.always-open {
+  margin-top: 0.2rem;
+}
+
+.overview-pipeline-drawer {
+  margin-top: 1.75rem;
+}
+
+/* Multiple-Choice Policy Levers (V1–V8) */
+.var-desc.always-visible {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  margin: 0.25rem 0 0.6rem;
+  line-height: 1.42;
+}
+
+.mc-options-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+
+.mc-opt-btn {
+  background: var(--bg-canvas);
+  border: 1.5px solid var(--rule-heavy);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.28rem 0.55rem;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.08s linear, color 0.08s linear;
+}
+
+.mc-opt-btn:hover {
+  background: var(--bg-recessed);
+}
+
+.mc-opt-btn.selected {
+  background: var(--ink);
+  color: var(--bg-highlight);
+  box-shadow: 2px 2px 0 var(--signal-brick);
+}
+
+.mc-opt-code {
+  opacity: 0.78;
+  font-weight: 700;
+}
+
+.mc-opt-btn.selected .mc-opt-code {
+  opacity: 1;
+  color: #ffffff;
+}
+
+.var-option-explanation {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  background: var(--bg-canvas);
+  border-left: 3px solid var(--rule-heavy);
+  font-size: 0.8rem;
+  line-height: 1.42;
+  color: var(--ink-secondary);
+}
+
+.var-option-explanation strong {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink);
+}
+
+/* Outcome Meter Code Tag & Description */
+.ind-code-tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  margin-right: 0.15rem;
+}
+
+.ind-desc {
+  font-size: 0.77rem;
+  line-height: 1.38;
+  color: var(--ink-secondary);
+  margin: 0.42rem 0 0;
+}
+
+/* Model & Ethics Full Spreadsheet Tables */
+.model-sheet-wrap {
+  margin-bottom: 1.5rem;
+  box-shadow: 3px 3px 0 var(--rule-mid);
+}
+
+.model-sheet-table {
+  font-size: 0.79rem;
+  min-width: 1080px;
+}
+
+.model-sheet-table th,
+.model-sheet-table td {
+  vertical-align: top;
+  padding: 0.75rem 0.85rem;
+  border-right: 1px solid var(--rule-light);
+}
+
+.model-sheet-table th:last-child,
+.model-sheet-table td:last-child {
+  border-right: none;
+}
+
+.sheet-col-var {
+  min-width: 195px;
+  max-width: 230px;
+}
+
+.sheet-var-heading {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.sheet-tension-tag {
+  margin-top: 0.45rem;
+  display: inline-block;
+  background: var(--bg-highlight);
+  border: 1px solid var(--rule-heavy);
+  padding: 0.1rem 0.38rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.sheet-col-desc,
+.sheet-col-just,
+.sheet-col-assump {
+  min-width: 200px;
+  max-width: 260px;
+  line-height: 1.45;
+}
+
+.mono-pre {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  min-width: 185px;
+}
+
+.sheet-col-refs {
+  min-width: 215px;
+  max-width: 270px;
+}
+
+.sheet-ref-list {
+  margin: 0;
+  padding-left: 1rem;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--ink-secondary);
+}
+
+.sheet-ref-list li {
+  margin-bottom: 0.28rem;
+}
+
+.grounding-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+.ref-cat-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  background: var(--bg-canvas);
+  border: 1px solid var(--rule-mid);
+  padding: 0.08rem 0.4rem;
+  white-space: nowrap;
+}
+
+/* ============================================================================
    RESPONSIVE BREAKPOINTS
    ============================================================================ */
 @media (max-width: 1024px) {
   .hero-grid,
-  .simulator-workspace {
+  .overview-split-grid,
+  .simulator-workspace,
+  .grounding-grid {
     grid-template-columns: 1fr;
     min-height: auto;
   }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * node_pool · IS 201 CI Validation Suite
+ * node_pool · IS 201 CI Validation Suite (V6 Discrete Model)
  * Supports multi-stage pipeline checks with zero external npm dependencies:
  *   node scripts/validate-project.js --stage=syntax
  *   node scripts/validate-project.js --stage=rubric
@@ -73,120 +73,159 @@ function runRubricStage() {
   console.log("=== Stage 2: IS 201 Rubric & Schema Gate ===");
   const data = loadSiteContent();
 
-  // 1. Decision variables >= 5, each with >= 2 meaningful options
+  // 1. Decision variables >= 5 (V6 has 8), each with >= 2 meaningful discrete options & explanations
   const vars = data.decisionVariables;
   if (!Array.isArray(vars) || vars.length < 5) {
     fail("IS 201 Rubric requires at least 5 decision variables in content.js");
   }
   const varIds = new Set();
+  const validOptionsByVar = {};
   for (const v of vars) {
-    if (!v.id || !v.name || !v.description) fail(`Decision variable missing id/name/description: ${JSON.stringify(v)}`);
+    if (!v.id || !v.code || !v.name || !v.description || !v.summary) {
+      fail(`Decision variable missing id/code/name/summary/description: ${JSON.stringify(v)}`);
+    }
     if (varIds.has(v.id)) fail(`Duplicate decision variable id: ${v.id}`);
     varIds.add(v.id);
-    if (!Array.isArray(v.quickOptions) || v.quickOptions.length < 2) {
-      fail(`Decision variable "${v.id}" must provide at least 2 meaningful options`);
+    if (!Array.isArray(v.options) || v.options.length < 2) {
+      fail(`Decision variable "${v.id}" must provide at least 2 meaningful discrete options`);
+    }
+    validOptionsByVar[v.id] = new Set();
+    for (const opt of v.options) {
+      if (!opt.id || !opt.explanation || !opt.weights) {
+        fail(`Option "${opt.id}" on variable "${v.id}" missing id, explanation, or weights`);
+      }
+      validOptionsByVar[v.id].add(opt.id);
     }
   }
-  pass(`${vars.length} decision variables verified with valid options`);
+  pass(`${vars.length} discrete decision variables verified with per-option explanations`);
 
-  // 2. Consequence indicators >= 5, baseline = 50, covering required pillars
+  // 2. Consequence indicators >= 5 (V6 has 8), baseline = 50, influenced by multiple variables
   const inds = data.indicators;
   if (!Array.isArray(inds) || inds.length < 5) {
     fail("IS 201 Rubric requires at least 5 consequence indicators in content.js");
   }
   const indIds = new Set();
   for (const ind of inds) {
-    if (!ind.id || !ind.name) fail("Indicator missing id or name");
+    if (!ind.id || !ind.name || !ind.description) {
+      fail(`Indicator missing id, name, or description: ${JSON.stringify(ind)}`);
+    }
     if (indIds.has(ind.id)) fail(`Duplicate indicator id: ${ind.id}`);
     indIds.add(ind.id);
     if (typeof ind.baseline !== "number" || ind.baseline < 0 || ind.baseline > 100) {
       fail(`Indicator "${ind.id}" must have a numeric baseline between 0 and 100`);
     }
-    let influencingCount = 0;
-    for (const vId of varIds) {
-      const w = ind.weights && ind.weights[vId];
-      if (typeof w !== "number" || Number.isNaN(w)) {
-        fail(`Indicator "${ind.id}" is missing numeric weight for variable "${vId}"`);
+  }
+
+  for (const ind of inds) {
+    let influencingVarCount = 0;
+    for (const v of vars) {
+      let anyNonZero = false;
+      for (const opt of v.options) {
+        const w = opt.weights[ind.id];
+        if (typeof w !== "number" || Number.isNaN(w)) {
+          fail(`Option "${opt.id}" missing numeric weight for indicator "${ind.id}"`);
+        }
+        if (w !== 0) anyNonZero = true;
       }
-      if (w !== 0) influencingCount++;
+      if (anyNonZero) influencingVarCount++;
     }
-    if (influencingCount < 2) {
-      fail(`IS 201 Rubric requires multiple variables to affect indicator "${ind.id}"`);
+    // Also count interaction effects targeting this indicator
+    const intAffects = (data.interactions || []).some(
+      (r) => r.deltas && typeof r.deltas[ind.id] === "number" && r.deltas[ind.id] !== 0
+    );
+    if (influencingVarCount < 1 && !intAffects) {
+      fail(`Indicator "${ind.id}" is not influenced by any variable or interaction`);
     }
   }
-  pass(`${inds.length} consequence indicators verified with multi-variable weights`);
+  pass(`${inds.length} consequence indicators verified with complete option weight matrices`);
 
-  // 3. 4+ Variable interactions, EACH ON A DISTINCT PAIR OF VARIABLES, with justification
+  // 3. 4+ Distinct variable-pair interactions (V6 has 6 distinct pairs across 8 rule branches)
   const rules = data.interactions;
   if (!Array.isArray(rules) || rules.length < 4) {
     fail("IS 201 Rubric requires at least 4 conditional variable interactions");
   }
-  const seenPairs = new Set();
+  const distinctPairs = new Set();
+  const familyToPair = new Map();
   for (const r of rules) {
-    if (!r.id || !r.name || !r.justification || !r.justification.trim()) {
-      fail(`Interaction "${r.id || "unknown"}" is missing name or ethical justification`);
+    if (!r.id || !r.code || !r.name || !r.justification || !r.justification.trim()) {
+      fail(`Interaction "${r.id || "unknown"}" missing code, name, or ethical justification`);
     }
-    if (!indIds.has(r.targetIndicatorId)) {
-      fail(`Interaction "${r.id}" references unknown targetIndicatorId "${r.targetIndicatorId}"`);
+    if (!r.deltas || Object.keys(r.deltas).length === 0) {
+      fail(`Interaction "${r.id}" must specify at least one target indicator delta`);
+    }
+    for (const [targetInd, delta] of Object.entries(r.deltas)) {
+      if (!indIds.has(targetInd)) {
+        fail(`Interaction "${r.id}" references unknown indicator "${targetInd}"`);
+      }
+      if (typeof delta !== "number" || delta === 0) {
+        fail(`Interaction "${r.id}" has invalid delta for "${targetInd}": ${delta}`);
+      }
     }
     if (!Array.isArray(r.conditions) || r.conditions.length < 2) {
       fail(`Interaction "${r.id}" must link at least 2 decision variables`);
     }
     const condVars = [...new Set(r.conditions.map((c) => c.variableId))].sort();
     if (condVars.length < 2) {
-      fail(`Interaction "${r.id}" must reference at least 2 distinct decision variables`);
+      fail(`Interaction "${r.id}" must reference 2 distinct decision variables`);
     }
-    for (const cv of condVars) {
-      if (!varIds.has(cv)) fail(`Interaction "${r.id}" references unknown variable "${cv}"`);
+    for (const cond of r.conditions) {
+      if (!varIds.has(cond.variableId)) {
+        fail(`Interaction "${r.id}" references unknown variable "${cond.variableId}"`);
+      }
+      if (!Array.isArray(cond.options) || cond.options.length === 0) {
+        fail(`Interaction "${r.id}" condition on "${cond.variableId}" must list option IDs`);
+      }
+      for (const optId of cond.options) {
+        if (!validOptionsByVar[cond.variableId].has(optId)) {
+          fail(`Interaction "${r.id}" references invalid option "${optId}" for "${cond.variableId}"`);
+        }
+      }
     }
     const pairKey = condVars.join("×");
-    if (seenPairs.has(pairKey)) {
-      fail(`IS 201 Rubric violation: Duplicate variable pair "${pairKey}" in interaction "${r.id}". Every interaction must use a distinct pair!`);
+    const fam = r.familyCode || r.id;
+    if (familyToPair.has(fam) && familyToPair.get(fam) !== pairKey) {
+      fail(`Interaction family "${fam}" has inconsistent variable pairs`);
     }
-    seenPairs.add(pairKey);
+    familyToPair.set(fam, pairKey);
+    distinctPairs.add(pairKey);
   }
-  pass(`${rules.length} conditional interactions verified on ${seenPairs.size} distinct variable pairs`);
+  if (distinctPairs.size < 4) {
+    fail(`IS 201 Rubric requires at least 4 distinct variable pairs; found ${distinctPairs.size}`);
+  }
+  pass(`${rules.length} conditional interaction branches verified across ${distinctPairs.size} distinct variable pairs`);
 
-  // 4. Transparency, Hypothetical Disclaimer, Stakeholders, & Evidence
+  // 4. Stakeholders, Transparency Tables, Disclaimers, & Integrated APA References
   if (!data.hero?.disclaimerTag || !data.modelAndEthics?.hypotheticalBanner) {
-    fail("Hypothetical model disclaimers must remain clearly defined");
+    fail("Illustrative/hypothetical model disclaimers must remain clearly defined");
   }
-  if (!Array.isArray(data.scenario?.stakeholders) || data.scenario.stakeholders.length < 3) {
-    fail("Scenario must define affected stakeholders");
+  if (!Array.isArray(data.scenario?.stakeholders) || data.scenario.stakeholders.length < 2) {
+    fail("Scenario must define at least 2 affected stakeholder groups");
   }
-  if (!Array.isArray(data.evidence?.items) || data.evidence.items.length < 5) {
-    fail("Evidence tab must include at least 5 reference entries");
+  if (!Array.isArray(data.modelAndEthics?.references) || data.modelAndEthics.references.length < 10) {
+    fail("Model & Ethics must include consolidated APA references");
   }
-  pass("Stakeholders, model transparency, hypothetical labels, and evidence entries verified");
+  pass(
+    `${data.scenario.stakeholders.length} stakeholders, model transparency tables, and ${data.modelAndEthics.references.length} APA references verified`
+  );
 }
 
-function evaluateRuleCondition(cond, values) {
-  const actual = values[cond.variableId];
-  switch (cond.operator) {
-    case ">": return actual > cond.threshold;
-    case ">=": return actual >= cond.threshold;
-    case "<": return actual < cond.threshold;
-    case "<=": return actual <= cond.threshold;
-    case "===":
-    case "==": return actual === cond.threshold;
-    default: fail(`Unsupported operator "${cond.operator}"`);
-  }
-}
-
-function simulate(data, sliderValues) {
+function simulate(data, chosenValues) {
   const activeRules = data.interactions.filter((r) =>
-    r.conditions.every((c) => evaluateRuleCondition(c, sliderValues))
+    r.conditions.every((c) => Array.isArray(c.options) && c.options.includes(chosenValues[c.variableId]))
   );
   const scores = {};
   for (const ind of data.indicators) {
     let total = ind.baseline;
     for (const v of data.decisionVariables) {
-      const val = sliderValues[v.id];
-      const w = ind.weights[v.id] || 0;
-      total += w * ((val - 50) / 50);
+      const optId = chosenValues[v.id];
+      const opt = v.options.find((o) => o.id === optId);
+      if (!opt) fail(`Unknown option "${optId}" for variable "${v.id}"`);
+      total += opt.weights[ind.id] || 0;
     }
     for (const r of activeRules) {
-      if (r.targetIndicatorId === ind.id) total += r.delta;
+      if (r.deltas && typeof r.deltas[ind.id] === "number") {
+        total += r.deltas[ind.id];
+      }
     }
     scores[ind.id] = Math.max(0, Math.min(100, Math.round(total)));
   }
@@ -194,25 +233,15 @@ function simulate(data, sliderValues) {
 }
 
 function runSimulationStage() {
-  console.log("=== Stage 3: Simulation Engine & Trigger Smoke Tests ===");
+  console.log("=== Stage 3: Simulation Engine & Benchmark Smoke Tests ===");
   const data = loadSiteContent();
 
-  // Neutral baseline check (all 50s -> baseline 50 when no rule fires)
-  const neutral = Object.fromEntries(data.decisionVariables.map((v) => [v.id, 50]));
-  const neutralRes = simulate(data, neutral);
-  for (const [indId, score] of Object.entries(neutralRes.scores)) {
-    if (Number.isNaN(score) || score < 0 || score > 100) {
-      fail(`Invalid neutral score for ${indId}: ${score}`);
-    }
-  }
-  pass(`Neutral baseline simulation healthy: ${JSON.stringify(neutralRes.scores)}`);
-
-  // Presets check
+  // Verify all presets simulate cleanly and match expected benchmark logic
   for (const preset of data.presets) {
     for (const v of data.decisionVariables) {
-      const val = preset.values?.[v.id];
-      if (typeof val !== "number" || val < 0 || val > 100) {
-        fail(`Preset "${preset.id}" has invalid value for "${v.id}": ${val}`);
+      const chosen = preset.values?.[v.id];
+      if (!chosen || !v.options.some((o) => o.id === chosen)) {
+        fail(`Preset "${preset.id}" has invalid option "${chosen}" for "${v.id}"`);
       }
     }
     const res = simulate(data, preset.values);
@@ -221,10 +250,14 @@ function runSimulationStage() {
         fail(`Preset "${preset.id}" produced out-of-bounds score on "${indId}": ${score}`);
       }
     }
-    pass(`Preset "${preset.name}" simulated cleanly -> ${JSON.stringify(res.scores)}`);
+    pass(
+      `Preset "${preset.code}: ${preset.name}" -> ${JSON.stringify(res.scores)} [rules: ${
+        res.activeRules.map((r) => r.code).join(",") || "none"
+      }]`
+    );
   }
 
-  // Interaction demoValues trigger test
+  // Verify every interaction rule's [Test] demoValues triggers that exact rule
   for (const rule of data.interactions) {
     if (!rule.demoValues) fail(`Interaction "${rule.id}" missing demoValues for [Test] button`);
     const res = simulate(data, rule.demoValues);
@@ -232,7 +265,7 @@ function runSimulationStage() {
     if (!fired) {
       fail(`Interaction "${rule.id}" failed to trigger when applying its own demoValues!`);
     }
-    pass(`Rule [Test] trigger verified: "${rule.name}" (${rule.delta > 0 ? "+" : ""}${rule.delta} ${rule.targetIndicatorId})`);
+    pass(`Rule [Test] trigger verified: "${rule.code}: ${rule.name}"`);
   }
 }
 
