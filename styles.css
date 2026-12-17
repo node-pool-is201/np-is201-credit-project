@@ -185,14 +185,24 @@ code {
    ============================================================================ */
 .btn-action-lg,
 .btn-action-sm {
+  position: relative;
   background: var(--ink);
   color: var(--ink-on-dark);
   border: 2px solid var(--ink);
   font-family: var(--font-mono);
   font-weight: 600;
   cursor: pointer;
+  user-select: none;
   box-shadow: 3px 3px 0 var(--signal-brick);
   transition: transform 0.06s linear, box-shadow 0.06s linear;
+}
+
+.btn-action-lg::after,
+.btn-action-sm::after,
+.btn-secondary-lg::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
 }
 
 .btn-action-lg {
@@ -212,11 +222,12 @@ code {
 
 .btn-action-lg:active,
 .btn-action-sm:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--signal-brick);
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--signal-brick);
 }
 
 .btn-secondary-lg {
+  position: relative;
   background: var(--bg-sheet);
   color: var(--ink);
   border: 2px solid var(--ink);
@@ -225,6 +236,7 @@ code {
   font-size: 0.92rem;
   font-weight: 600;
   cursor: pointer;
+  user-select: none;
   box-shadow: 3px 3px 0 var(--rule-mid);
   transition: transform 0.06s linear, box-shadow 0.06s linear;
 }
@@ -234,8 +246,8 @@ code {
 }
 
 .btn-secondary-lg:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--rule-mid);
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--rule-mid);
 }
 
 .btn-utility {

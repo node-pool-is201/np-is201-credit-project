@@ -8,7 +8,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6.2" />
+  <link rel="stylesheet" href="styles.css?v=6.3" />
+  <script>
+    // Instant zero-latency tab switching from first paint (before external scripts finish loading)
+    document.addEventListener("click", function (e) {
+      if (window.__NP_APP_BOUND__) return;
+      var base = e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement;
+      if (!base || !base.closest) return;
+      var jump = base.closest("[data-tab-target]");
+      var nav = base.closest(".nav-tab[data-tab]");
+      var tab = jump ? jump.getAttribute("data-tab-target") : nav ? nav.getAttribute("data-tab") : null;
+      if (!tab) return;
+      e.preventDefault();
+      window.__NP_INITIAL_TAB__ = tab;
+      document.querySelectorAll(".nav-tab").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+      });
+      document.querySelectorAll(".tab-panel").forEach(function (p) {
+        p.classList.toggle("active", p.getAttribute("data-section") === tab);
+      });
+    });
+  </script>
 </head>
 <body>
   <!-- TOP HEADER -->
@@ -63,9 +83,9 @@
     <section class="tab-panel active" id="panel-overview" data-section="overview">
       <div class="hero-grid overview-split-grid">
         <div class="hero-copy">
-          <p class="eyebrow" id="hero-eyebrow"></p>
-          <h1 class="hero-headline" id="hero-headline"></h1>
-          <p class="hero-subtext" id="hero-subtext"></p>
+          <p class="eyebrow" id="hero-eyebrow">node_pool &mdash; AI Credit Scoring Ethics Simulator</p>
+          <h1 class="hero-headline" id="hero-headline">Every lending algorithm makes a <span class="hl-mark">moral choice.</span></h1>
+          <p class="hero-subtext" id="hero-subtext">Explore how AI loan evaluation affects unbanked and thin-file borrowers. Adjust system policies, inspect trade-offs, and test ethical outcomes.</p>
 
           <div class="hero-cta-row">
             <button type="button" class="btn-action-lg" data-tab-target="simulator" id="hero-primary-cta">
@@ -76,15 +96,15 @@
             </button>
           </div>
 
-          <p class="quiet-disclaimer" id="hero-disclaimer"></p>
+          <p class="quiet-disclaimer" id="hero-disclaimer">Educational simulation &middot; Directional evidence-tiered weights &middot; Not a real lending tool</p>
         </div>
 
         <!-- Compact Scenario Briefing + 2 Faction Dossiers -->
         <div class="overview-scenario-col">
           <div class="briefing-callout overview-briefing-card">
-            <p class="eyebrow" id="scenario-eyebrow"></p>
-            <h2 class="section-title overview-scenario-title" id="scenario-title"></h2>
-            <p class="overview-lead" id="scenario-context"></p>
+            <p class="eyebrow" id="scenario-eyebrow">IS 201 &middot; CREDIT SCORING SCENARIO</p>
+            <h2 class="section-title overview-scenario-title" id="scenario-title">Evaluating Credit Applicants Using Artificial Intelligence</h2>
+            <p class="overview-lead" id="scenario-context">It is proposed that loan application and credit scoring be supported by artificial intelligence (AI). It helps lenders make faster, data-driven decisions while expanding access to credit for people with limited or no credit history. The AI system will analyze financial behavior through various data types and methods.</p>
 
             <details class="stk-details briefing-more">
               <summary><span class="disc-glyph"></span>Deeper context &amp; 4-stage pipeline</summary>
@@ -311,7 +331,7 @@
     </div>
   </footer>
 
-  <script src="content.js?v=6.2"></script>
-  <script src="app.js?v=6.2"></script>
+  <script src="content.js?v=6.3"></script>
+  <script src="app.js?v=6.3"></script>
 </body>
 </html>

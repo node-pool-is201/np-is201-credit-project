@@ -1560,7 +1560,24 @@
     renderSimulatorDashboard();
   }
 
+  function closestEl(e, selector) {
+    const raw = e && e.target;
+    const base = raw && raw.nodeType === 1 ? raw : raw && raw.parentElement;
+    return base && typeof base.closest === "function"
+      ? base.closest(selector)
+      : null;
+  }
+
+  function onClick(id, handler) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("click", handler);
+    }
+  }
+
   function bindEvents() {
+    window.__NP_APP_BOUND__ = true;
+
     document.querySelectorAll(".nav-tab").forEach(function (btn) {
       btn.addEventListener("click", function () {
         switchTab(btn.getAttribute("data-tab"));
@@ -1568,27 +1585,27 @@
     });
 
     document.addEventListener("click", function (e) {
-      const targetTabEl = e.target.closest("[data-tab-target]");
+      const targetTabEl = closestEl(e, "[data-tab-target]");
       if (targetTabEl) {
         e.preventDefault();
         switchTab(targetTabEl.getAttribute("data-tab-target"));
         return;
       }
 
-      const simPresetBtn = e.target.closest("[data-sim-preset]");
+      const simPresetBtn = closestEl(e, "[data-sim-preset]");
       if (simPresetBtn) {
         applyPreset(simPresetBtn.getAttribute("data-sim-preset"));
         return;
       }
 
-      const loadPresetJump = e.target.closest("[data-load-preset-jump]");
+      const loadPresetJump = closestEl(e, "[data-load-preset-jump]");
       if (loadPresetJump) {
         applyPreset(loadPresetJump.getAttribute("data-load-preset-jump"));
         switchTab("simulator");
         return;
       }
 
-      const loadSnapJump = e.target.closest("[data-load-snap-idx]");
+      const loadSnapJump = closestEl(e, "[data-load-snap-idx]");
       if (loadSnapJump) {
         const idx = Number(loadSnapJump.getAttribute("data-load-snap-idx"));
         const snap = state.savedSnapshots[idx];
@@ -1600,7 +1617,7 @@
         return;
       }
 
-      const helpBtn = e.target.closest("[data-toggle-help]");
+      const helpBtn = closestEl(e, "[data-toggle-help]");
       if (helpBtn) {
         const varId = helpBtn.getAttribute("data-toggle-help");
         state.openVarHelp[varId] = !state.openVarHelp[varId];
@@ -1608,7 +1625,7 @@
         return;
       }
 
-      const mcOptBtn = e.target.closest(".mc-opt-btn");
+      const mcOptBtn = closestEl(e, ".mc-opt-btn");
       if (mcOptBtn) {
         const varId = mcOptBtn.getAttribute("data-var-id");
         const optId = mcOptBtn.getAttribute("data-opt-id");
@@ -1617,13 +1634,14 @@
         return;
       }
 
-      if (e.target.id === "close-inspector-btn") {
+      const closeInspBtn = closestEl(e, "#close-inspector-btn");
+      if (closeInspBtn) {
         state.inspectedIndicatorId = null;
         renderSimulatorDashboard();
         return;
       }
 
-      const selectIndCard = e.target.closest("[data-select-indicator]");
+      const selectIndCard = closestEl(e, "[data-select-indicator]");
       if (selectIndCard) {
         const clickedId = selectIndCard.getAttribute("data-select-indicator");
         state.inspectedIndicatorId =
@@ -1632,7 +1650,7 @@
         return;
       }
 
-      const demoRuleBtn = e.target.closest("[data-demo-rule]");
+      const demoRuleBtn = closestEl(e, "[data-demo-rule]");
       if (demoRuleBtn) {
         const ruleId = demoRuleBtn.getAttribute("data-demo-rule");
         const foundRule = CONTENT.interactions.find(function (r) {
@@ -1647,7 +1665,7 @@
         return;
       }
 
-      const demoRuleJump = e.target.closest("[data-demo-rule-jump]");
+      const demoRuleJump = closestEl(e, "[data-demo-rule-jump]");
       if (demoRuleJump) {
         const ruleId = demoRuleJump.getAttribute("data-demo-rule-jump");
         const foundRule = CONTENT.interactions.find(function (r) {
@@ -1663,125 +1681,121 @@
         return;
       }
 
-      const refCatBtn = e.target.closest("[data-ref-cat]");
+      const refCatBtn = closestEl(e, "[data-ref-cat]");
       if (refCatBtn) {
         state.refCategory = refCatBtn.getAttribute("data-ref-cat");
         renderReferencesArchive();
       }
     });
 
-    document
-      .getElementById("toggle-all-levers-btn")
-      .addEventListener("click", function () {
-        const anyClosed = CONTENT.decisionVariables.some(function (v) {
-          return !state.openVarHelp[v.id];
-        });
-        CONTENT.decisionVariables.forEach(function (v) {
-          state.openVarHelp[v.id] = anyClosed;
-        });
-        syncLeverControlsUi();
+    onClick("toggle-all-levers-btn", function () {
+      const anyClosed = CONTENT.decisionVariables.some(function (v) {
+        return !state.openVarHelp[v.id];
       });
-
-    document
-      .getElementById("toggle-all-direct-btn")
-      .addEventListener("click", function (ev) {
-        state.allDirectOpen = !state.allDirectOpen;
-        document.querySelectorAll(".direct-codex-item").forEach(function (d) {
-          d.open = state.allDirectOpen;
-        });
-        ev.currentTarget.textContent = state.allDirectOpen
-          ? "Collapse All"
-          : "Expand All";
+      CONTENT.decisionVariables.forEach(function (v) {
+        state.openVarHelp[v.id] = anyClosed;
       });
-
-    document
-      .getElementById("toggle-all-int-btn")
-      .addEventListener("click", function (ev) {
-        state.allIntOpen = !state.allIntOpen;
-        document.querySelectorAll(".int-codex-item").forEach(function (d) {
-          d.open = state.allIntOpen;
-        });
-        ev.currentTarget.textContent = state.allIntOpen
-          ? "Collapse All"
-          : "Expand All";
-      });
-
-    document
-      .getElementById("reset-neutral-btn")
-      .addEventListener("click", function () {
-        applyPreset(CONTENT.presets[0].id);
-      });
-
-    const fullPageBtn = document.getElementById("toggle-all-sections");
-    fullPageBtn.addEventListener("click", function () {
-      state.fullPageMode = !state.fullPageMode;
-      document.body.classList.toggle("full-page-mode", state.fullPageMode);
-      fullPageBtn.classList.toggle("active-toggle", state.fullPageMode);
-      fullPageBtn.textContent = state.fullPageMode ? "Tabs" : "Full Page";
-      if (!state.fullPageMode) {
-        switchTab(state.activeTab, true);
-      }
+      syncLeverControlsUi();
     });
 
-    document
-      .getElementById("compare-mode-presets")
-      .addEventListener("click", function () {
-        state.compareMode = "presets";
-        renderSimulatorDashboard();
+    onClick("toggle-all-direct-btn", function (ev) {
+      state.allDirectOpen = !state.allDirectOpen;
+      document.querySelectorAll(".direct-codex-item").forEach(function (d) {
+        d.open = state.allDirectOpen;
       });
+      ev.currentTarget.textContent = state.allDirectOpen
+        ? "Collapse All"
+        : "Expand All";
+    });
 
-    document
-      .getElementById("compare-mode-saved")
-      .addEventListener("click", function () {
-        state.compareMode = "saved";
-        renderSimulatorDashboard();
+    onClick("toggle-all-int-btn", function (ev) {
+      state.allIntOpen = !state.allIntOpen;
+      document.querySelectorAll(".int-codex-item").forEach(function (d) {
+        d.open = state.allIntOpen;
       });
+      ev.currentTarget.textContent = state.allIntOpen
+        ? "Collapse All"
+        : "Expand All";
+    });
 
-    document
-      .getElementById("save-snapshot-btn")
-      .addEventListener("click", function () {
-        const inputEl = document.getElementById("snapshot-name-input");
-        const activePreset = CONTENT.presets.find(function (p) {
-          return p.id === state.activePresetId;
-        });
-        const defaultName = activePreset
-          ? activePreset.code
-          : "Run #" + (state.savedSnapshots.length + 1);
-        const name = (inputEl.value || "").trim() || defaultName;
+    onClick("reset-neutral-btn", function () {
+      applyPreset(CONTENT.presets[0].id);
+    });
 
-        const nextList = state.savedSnapshots.slice();
-        if (nextList.length >= 3) {
-          nextList.shift();
+    const fullPageBtn = document.getElementById("toggle-all-sections");
+    if (fullPageBtn) {
+      fullPageBtn.addEventListener("click", function () {
+        state.fullPageMode = !state.fullPageMode;
+        document.body.classList.toggle("full-page-mode", state.fullPageMode);
+        fullPageBtn.classList.toggle("active-toggle", state.fullPageMode);
+        fullPageBtn.textContent = state.fullPageMode ? "Tabs" : "Full Page";
+        if (!state.fullPageMode) {
+          switchTab(state.activeTab, true);
         }
-        nextList.push({
-          name: name,
-          values: Object.assign({}, state.values)
-        });
-        state.savedSnapshots = nextList;
-        state.compareMode = "saved";
-        inputEl.value = "";
-        persistSavedSnapshots();
-        renderSimulatorDashboard();
       });
+    }
 
-    document
-      .getElementById("clear-snapshots-btn")
-      .addEventListener("click", function () {
-        state.savedSnapshots = [];
-        persistSavedSnapshots();
-        renderSimulatorDashboard();
+    onClick("compare-mode-presets", function () {
+      state.compareMode = "presets";
+      renderSimulatorDashboard();
+    });
+
+    onClick("compare-mode-saved", function () {
+      state.compareMode = "saved";
+      renderSimulatorDashboard();
+    });
+
+    onClick("save-snapshot-btn", function () {
+      const inputEl = document.getElementById("snapshot-name-input");
+      const activePreset = CONTENT.presets.find(function (p) {
+        return p.id === state.activePresetId;
       });
+      const defaultName = activePreset
+        ? activePreset.code
+        : "Run #" + (state.savedSnapshots.length + 1);
+      const name = ((inputEl && inputEl.value) || "").trim() || defaultName;
+
+      const nextList = state.savedSnapshots.slice();
+      if (nextList.length >= 3) {
+        nextList.shift();
+      }
+      nextList.push({
+        name: name,
+        values: Object.assign({}, state.values)
+      });
+      state.savedSnapshots = nextList;
+      state.compareMode = "saved";
+      if (inputEl) inputEl.value = "";
+      persistSavedSnapshots();
+      renderSimulatorDashboard();
+    });
+
+    onClick("clear-snapshots-btn", function () {
+      state.savedSnapshots = [];
+      persistSavedSnapshots();
+      renderSimulatorDashboard();
+    });
   }
 
   // --------------------------------------------------------------------------
-  // INITIALIZE
+  // INITIALIZE (BIND EVENTS FIRST FOR ZERO-DELAY INTERACTIVITY)
   // --------------------------------------------------------------------------
-  renderStaticSections();
-  renderSimulatorDashboard();
-  bindEvents();
+  function boot() {
+    bindEvents();
+    renderStaticSections();
+    renderSimulatorDashboard();
 
-  const initialHash = (window.location.hash || "").replace("#", "").trim();
-  if (initialHash) {
-    switchTab(initialHash, true);
+    const initialHash =
+      window.__NP_INITIAL_TAB__ ||
+      (window.location.hash || "").replace("#", "").trim();
+    if (initialHash) {
+      switchTab(initialHash, true);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
   }
 })();
