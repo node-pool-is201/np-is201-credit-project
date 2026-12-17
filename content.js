@@ -931,7 +931,7 @@ window.SITE_CONTENT = {
       "optionsText": "• Risk-Based Pricing (Standard Limits) — Sets interest rates to match assessed risk using standard loan sizes.\n• Starter Loans + Affordability Check — Offers small, step-up starter loans vetted by debt-to-income affordability checks with humane collection.\n• High Limits, High Rates & Aggressive Collection — Pushes large, high-rate loans backed by aggressive, automated collection tactics.",
       "whyItMatters": "Unscored borrowers face ~22–26% delinquency versus ~12% for scored borrowers (Brevoort et al., 2016). Reported starter loans build credit safely, while predatory pricing and debt-shaming violate RA 11765 (Sec. 8), BSP Circular 1160, and the 2026 DICT–NPC–SEC advisory.",
       "ethicalTension": "Short-Run Lender Revenue vs. Borrower Financial Wellbeing & Fair Treatment",
-      "description": "Sets the loan pricing, credit limits, debt-to-income affordability checks, and collection practices applied to first-time and thin-file borrowers. Serves as the primary lever protecting borrower financial capacity and debt sustainability—contrasting credit-building starter loans with predatory high-rate, harassment-driven lending (RA 11765, Sec. 8; BSP Circular 1160; DICT, NPC & SEC, 2026; Brevoort et al., 2016; CFPB, 12 CFR § 1026.43(c)).",
+      "description": "Sets the loan pricing, credit limits, debt-to-income affordability checks, and collection practices applied to first-time and thin-file borrowers. Serves as the primary lever protecting borrower financial capacity and debt sustainability—contrasting credit-building starter loans with predatory high-rate, harassment-driven lending (RA 11765, Sec. 8; BSP Circular 1160; DICT, NPC & SEC, 2026; Brevoort et al., 2016; CFPB, 2024, 12 CFR § 1026.43(c)).",
       "directionOfEffect": "V8.a (Risk-based pricing):\n~ Baseline, ↑ Viability\n\nV8.b (Starter loans + affordability check):\n↑ Access, ↑↑ Wellbeing, ↓ Viability\n\nV8.c (High limits/rates + aggressive collection):\n↑ Access, ↓↓ Wellbeing, ↑ Viability",
       "numericalWeightsText": "V8.a [R23(C)]:\nI1 Access 0, I2 Fairness 0, I3 Transparency 0, I4 Privacy 0, I5 Security 0, I6 Wellbeing 0, I7 Computing 0, I8 Viability +5\n\nV8.b [R2(B), R17(A), R23(C)]:\nI1 Access +10, I2 Fairness 0, I3 Transparency 0, I4 Privacy 0, I5 Security 0, I6 Wellbeing +15, I7 Computing 0, I8 Viability -5\n\nV8.c [R2(C), R17(A), R23(C)]:\nI1 Access +5, I2 Fairness 0, I3 Transparency 0, I4 Privacy 0, I5 Security 0, I6 Wellbeing -20, I7 Computing 0, I8 Viability +10",
       "explanationPerOptionText": "V8.a: Allows credit providers to adjust interest rates according to borrowers' assessed creditworthiness while maintaining manageable lending risks.\nV8.b: Offering starter conditions allows first-time borrowers to build their credit history while maintaining manageable repayment obligations. However, providing smaller initial loans and conducting additional affordability assessments may limit immediate lending profits and increase operational costs for credit providers.\nV8.c: Offering high loan limits and interest rates with aggressive automated collection practices can increase lending opportunities and generate higher revenue for credit providers. However, this approach may expose first-time borrowers to excessive debt, financial stress, and unfair collection practices, potentially damaging borrower wellbeing and trust in lending institutions.",
@@ -942,7 +942,7 @@ window.SITE_CONTENT = {
         "BSP Circular No. 1160 (2022), Financial Consumer Protection Regulations",
         "DICT, NPC & SEC (2026), Public Advisory on Online Lending Platforms, pp. 1, 3",
         "Brevoort et al. (2016), Credit Invisibles and the Unscored, Cityscape, pp. 12, 26–27",
-        "CFPB, Regulation Z, 12 C.F.R. § 1026.43(c) (Ability-to-Repay / DTI)"
+        "CFPB (2024), Regulation Z, 12 C.F.R. § 1026.43(c) (Ability-to-Repay / DTI)"
       ],
       "options": [
         {
@@ -1687,7 +1687,7 @@ window.SITE_CONTENT = {
       {
         "title": "Three-tier evidence calibration",
         "scope": "Direct & Interaction Weights",
-        "implementation": "Tier A (±15–20), Tier B (±5–10), Tier C (±1–5)",
+        "implementation": "Tier A (±10–20), Tier B (±5–15), Tier C (±1–12)",
         "explanation": "Direct rule magnitudes follow evidence strength: Tier A for binding laws or direct empirical studies, Tier B for related findings or regulatory guidance, and Tier C for modelling assumptions such as staffing overhead and short-run revenue."
       },
       {
