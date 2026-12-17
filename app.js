@@ -522,6 +522,10 @@
     const me = CONTENT.modelAndEthics;
     document.getElementById("model-eyebrow").textContent = me.sectionEyebrow;
     document.getElementById("model-title").textContent = me.title;
+    const howScoringEl = document.getElementById("model-how-scoring-works");
+    if (howScoringEl && me.howScoringWorks) {
+      howScoringEl.textContent = me.howScoringWorks;
+    }
     document.getElementById("model-formula-text").textContent = me.formulaText;
     document.getElementById("model-weight-explanation").textContent =
       me.weightSettingExplanation;
@@ -1445,16 +1449,37 @@
           const optionCards = v.options
             .map(function (opt) {
               const tierText = opt.tierLabel || "";
+              const ruleText = opt.ruleTag || "";
+              const optSummaryHtml =
+                opt.optionSummary && opt.optionSummary !== opt.fullLabel
+                  ? '<p class="codex-opt-why-text"><strong>Summary:</strong> ' +
+                    escapeHtml(opt.optionSummary) +
+                    "</p>"
+                  : "";
+              const optExplainHtml = opt.explanation
+                ? '<p class="codex-opt-why-text">' +
+                  escapeHtml(opt.explanation) +
+                  "</p>"
+                : "";
               return (
                 '<div class="codex-opt-card">' +
                 '<div class="codex-opt-head">' +
                 '<span class="var-num-readout codex-opt-code">' +
                 escapeHtml(opt.id) +
                 "</span>" +
-                (tierText
-                  ? '<span class="codex-tier-tag">' +
-                    escapeHtml(tierText) +
-                    "</span>"
+                (tierText || ruleText
+                  ? '<div class="codex-opt-tags">' +
+                    (tierText
+                      ? '<span class="codex-tier-tag">' +
+                        escapeHtml(tierText) +
+                        "</span>"
+                      : "") +
+                    (ruleText
+                      ? '<span class="codex-rule-tag" title="Rule IDs &amp; evidence tiers">' +
+                        escapeHtml(ruleText) +
+                        "</span>"
+                      : "") +
+                    "</div>"
                   : "") +
                 "</div>" +
                 '<div class="codex-opt-title">' +
@@ -1466,18 +1491,24 @@
                 '<div class="var-impacts-mini">' +
                 buildImpactChipsHtml(opt.weights) +
                 "</div>" +
-                (opt.explanation
+                (optSummaryHtml || optExplainHtml
                   ? '<details class="stk-details codex-opt-why">' +
                     '<summary><span class="disc-glyph"></span>Why these weights</summary>' +
-                    '<p class="codex-opt-why-text">' +
-                    escapeHtml(opt.explanation) +
-                    "</p>" +
+                    optSummaryHtml +
+                    optExplainHtml +
                     "</details>"
                   : "") +
                 "</div>"
               );
             })
             .join("");
+
+          const varTensionHtml =
+            v.ethicalTension && v.ethicalTension !== v.shortTension
+              ? '<p class="codex-scope-text"><strong>ETHICAL TENSION:</strong> ' +
+                escapeHtml(v.ethicalTension) +
+                "</p>"
+              : "";
 
           return (
             '<details class="disclosure-drawer codex-drawer direct-codex-item">' +
@@ -1498,6 +1529,7 @@
             "</p>" +
             '<details class="stk-details codex-scope-toggle">' +
             "<summary><span class=\"disc-glyph\"></span>Full variable scope</summary>" +
+            varTensionHtml +
             '<p class="codex-scope-text">' +
             escapeHtml(v.description) +
             "</p>" +
@@ -1506,7 +1538,17 @@
             '<div class="codex-options-grid">' +
             optionCards +
             "</div>" +
-            '<div class="codex-meta-grid">' +
+            '<div class="codex-meta-grid ' +
+            (v.whyItMatters ? "codex-meta-grid-3" : "") +
+            '">' +
+            (v.whyItMatters
+              ? '<div class="codex-meta-tile">' +
+                '<div class="codex-sublabel">WHY IT MATTERS</div>' +
+                "<p>" +
+                escapeHtml(v.whyItMatters) +
+                "</p>" +
+                "</div>"
+              : "") +
             '<div class="codex-meta-tile">' +
             '<div class="codex-sublabel">JUSTIFICATION &amp; EVIDENCE</div>' +
             "<p>" +
@@ -1573,6 +1615,14 @@
           })
           .join("");
 
+        const famTensionHtml = fam.ethicalTension
+          ? '<p class="codex-scope-text"><strong>ETHICAL TENSION:</strong> ' +
+            escapeHtml(fam.ethicalTension) +
+            "</p>"
+          : "";
+        const famMetaCount =
+          2 + (fam.whyItMatters ? 1 : 0) + (fam.weightBasis ? 1 : 0);
+
         return (
           '<details class="disclosure-drawer codex-drawer int-codex-item">' +
           '<summary class="disclosure-summary">' +
@@ -1590,12 +1640,15 @@
           '<p class="codex-lead-text">' +
           escapeHtml(fam.summary) +
           "</p>" +
-          (fam.description
+          (fam.description || famTensionHtml
             ? '<details class="stk-details codex-scope-toggle">' +
               '<summary><span class="disc-glyph"></span>Full interaction scope</summary>' +
-              '<p class="codex-scope-text">' +
-              escapeHtml(fam.description) +
-              "</p>" +
+              famTensionHtml +
+              (fam.description
+                ? '<p class="codex-scope-text">' +
+                  escapeHtml(fam.description) +
+                  "</p>"
+                : "") +
               "</details>"
             : "") +
           "</div>" +
@@ -1603,8 +1656,16 @@
           branchCards +
           "</div>" +
           '<div class="codex-meta-grid ' +
-          (fam.weightBasis ? "codex-meta-grid-3" : "") +
+          (famMetaCount === 3 ? "codex-meta-grid-3" : "") +
           '">' +
+          (fam.whyItMatters
+            ? '<div class="codex-meta-tile">' +
+              '<div class="codex-sublabel">WHY IT MATTERS</div>' +
+              "<p>" +
+              escapeHtml(fam.whyItMatters) +
+              "</p>" +
+              "</div>"
+            : "") +
           '<div class="codex-meta-tile">' +
           '<div class="codex-sublabel">JUSTIFICATION &amp; EVIDENCE</div>' +
           "<p>" +
