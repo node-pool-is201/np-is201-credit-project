@@ -2386,10 +2386,26 @@ details[open] > summary .disc-glyph::before {
   min-width: auto;
 }
 
+.codex-opt-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
 .codex-tier-tag {
   font-family: var(--font-mono);
   font-size: 0.62rem;
   color: var(--ink-muted);
+  background: var(--bg-sheet);
+  border: 1px solid var(--rule-mid);
+  padding: 0.04rem 0.3rem;
+}
+
+.codex-rule-tag {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--signal-teal);
   background: var(--bg-sheet);
   border: 1px solid var(--rule-mid);
   padding: 0.04rem 0.3rem;
