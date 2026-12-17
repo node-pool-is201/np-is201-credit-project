@@ -14,7 +14,14 @@ window.SITE_CONTENT = {
     "brandTagline": "AI Credit Scoring Ethics Simulator",
     "courseBadge": "IS 201",
     "submissionNote": "Educational Ethics Simulator · V6 Rule-Based Model",
-    "footerDisclaimer": "Built by node_pool for IS 201. Score effects are illustrative trade-off weights grounded in directional legal and empirical evidence—not real-world credit predictions."
+    "footerDisclaimer": "Built by node_pool for IS 201. Score effects are illustrative trade-off weights grounded in directional legal and empirical evidence—not real-world credit predictions.",
+    "members": [
+      "Ronnel Cabarles",
+      "Deinielle Anjhelo Cruz",
+      "Jerry Paul Guil-An (JP)",
+      "Ralph Thomas Maestre",
+      "Marx Gabriel Roxas"
+    ]
   },
   "hero": {
     "eyebrow": "node_pool — AI Credit Scoring Ethics Simulator",
@@ -22,7 +29,35 @@ window.SITE_CONTENT = {
     "subtext": "Explore how AI loan evaluation affects unbanked and thin-file borrowers. Adjust system policies, inspect trade-offs, and test ethical outcomes.",
     "disclaimerTag": "Educational simulation · Directional evidence-tiered weights · Not a real lending tool",
     "primaryCta": "Open Policy Simulator",
-    "secondaryCta": "Model & Ethics"
+    "secondaryCta": "Model & Ethics",
+    "video": {
+      "title": "PRESENTATION & DEMO WALKTHROUGH (10–12 MIN)",
+      "badge": "PLACEHOLDER · SUBWAY SURFERS",
+      "embedUrl": "https://www.youtube.com/embed/i0M4ARe9v0Y?loop=1&playlist=i0M4ARe9v0Y&rel=0",
+      "caption": "Placeholder gameplay video — replace hero.video.embedUrl in content.js with the final 10–12 min YouTube link.",
+      "chapters": [
+        {
+          "step": "01",
+          "title": "Scenario & Why It Matters",
+          "detail": "Societal context of thin-file exclusion and affected groups."
+        },
+        {
+          "step": "02",
+          "title": "Model Walkthrough",
+          "detail": "V1–V8 levers, I1–I8 indicators, and INT1–INT6 interactions."
+        },
+        {
+          "step": "03",
+          "title": "Live Policy Demo",
+          "detail": "Contrasting policy presets and resulting trade-off shifts."
+        },
+        {
+          "step": "04",
+          "title": "Ethical Insights & Limits",
+          "detail": "Who gains, who loses, and what the model cannot capture."
+        }
+      ]
+    }
   },
   "scenario": {
     "sectionEyebrow": "IS 201 · CREDIT SCORING SCENARIO",
@@ -1752,5 +1787,54 @@ window.SITE_CONTENT = {
         "citation": "World Bank Group. (2019). Credit Scoring Approaches Guidelines. World Bank."
       }
     ]
+  },
+  "creditsPage": {
+    "sectionEyebrow": "PAGE 4 · REFERENCES, AI USE, AND CONTRIBUTIONS",
+    "title": "References, AI Use & Member Contributions",
+    "subtitle": "Consolidated academic & regulatory bibliography, declaration of generative AI use and verification, and individual member contributions.",
+    "contributions": [
+      {
+        "member": "Ronnel Cabarles",
+        "role": "Model Documentation & Research",
+        "contribution": "Co-authored the written scenario and rule-model documentation across the group's specification workbook and webpage review document, synthesizing policy context and refining variable descriptions."
+      },
+      {
+        "member": "Deinielle Anjhelo Cruz",
+        "role": "UI/UX Design, QA & Co-Maintainer",
+        "contribution": "Collaborated on the retro simulation interface layout, conducted end-to-end quality assurance (QA) testing across presets and interaction rules, and served as GitHub repository co-maintainer and pull-request reviewer."
+      },
+      {
+        "member": "Jerry Paul Guil-An (JP)",
+        "role": "Rule-Based Model & Evidence Lead",
+        "contribution": "Designed and authored the V6 rule-based scoring matrix workbook (V1–V8 decision options, I1–I8 indicator weights, INT1–INT6 pairwise interactions, evidence-tier calibration, worked preset benchmarks, and consolidated APA bibliography)."
+      },
+      {
+        "member": "Ralph Thomas Maestre",
+        "role": "Scenario, Indicators & UI Specification",
+        "contribution": "Formulated the credit-scoring scenario briefing, stakeholder Goal/Risk profiles, I1–I8 consequence indicator definitions, and the structured webpage revision specification aligning the UI with the rule engine."
+      },
+      {
+        "member": "Marx Gabriel Roxas",
+        "role": "Lead Developer, Systems & UI Architect",
+        "contribution": "Architected, built, and maintained the static simulator web application (HTML/CSS/JS), deterministic evaluation engine and math-trace console, retro progressive-disclosure UI, automated CI/CD validation pipeline, and cloud/GitHub deployment infrastructure."
+      }
+    ],
+    "aiDeclaration": {
+      "summary": "Generative AI tools assisted with frontend implementation, UI layout refinement, and editorial polishing under strict human verification. All simulator scores run 100% deterministically on fixed rules—zero AI-generated ethical judgments are used at runtime.",
+      "items": [
+        {
+          "label": "AI Tools Used",
+          "detail": "Google Gemini (via Antigravity IDE coding assistant) and LLM drafting assistants."
+        },
+        {
+          "label": "Tasks Assisted",
+          "detail": "Static HTML/CSS/JS scaffolding, retro progressive-disclosure UI styling, automated Node CI validation scripting (validate-project.js), and copy formatting."
+        },
+        {
+          "label": "How Outputs Were Verified",
+          "detail": "Every variable (V1–V8), numerical weight, conditional interaction (INT1–INT6), and preset benchmark was cross-checked against our Excel formula workbook (..JP Main Rules Draft.xlsx), automated simulation smoke tests, and primary Philippine/international legal and empirical sources."
+        }
+      ]
+    }
   }
 };

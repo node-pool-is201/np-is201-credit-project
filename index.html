@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6.3" />
+  <link rel="stylesheet" href="styles.css?v=6.4" />
   <script>
     // Instant zero-latency tab switching from first paint (before external scripts finish loading)
     document.addEventListener("click", function (e) {
@@ -63,6 +63,7 @@
         <button type="button" class="nav-tab active" data-tab="overview">Overview</button>
         <button type="button" class="nav-tab" data-tab="simulator">Simulator</button>
         <button type="button" class="nav-tab" data-tab="model">Model &amp; Ethics</button>
+        <button type="button" class="nav-tab" data-tab="credits">References &amp; Credits</button>
       </nav>
 
       <div class="header-actions">
@@ -96,6 +97,17 @@
             </button>
           </div>
 
+          <div class="home-roster-box" aria-label="Participating group members">
+            <span class="roster-kicker">GROUP MEMBERS:</span>
+            <div class="roster-chips" id="home-members-list">
+              <span class="member-chip">Ronnel Cabarles</span>
+              <span class="member-chip">Deinielle Anjhelo Cruz</span>
+              <span class="member-chip">Jerry Paul Guil-An (JP)</span>
+              <span class="member-chip">Ralph Thomas Maestre</span>
+              <span class="member-chip">Marx Gabriel Roxas</span>
+            </div>
+          </div>
+
           <p class="quiet-disclaimer" id="hero-disclaimer">Educational simulation &middot; Directional evidence-tiered weights &middot; Not a real lending tool</p>
         </div>
 
@@ -116,6 +128,32 @@
           </div>
 
           <div class="stakeholders-grid" id="stakeholders-grid"></div>
+        </div>
+      </div>
+
+      <!-- Embedded Presentation & Demo Video Console -->
+      <div class="console-frame home-video-console">
+        <div class="console-titlebar">
+          <span class="console-kicker" id="home-video-title">PRESENTATION &amp; DEMO WALKTHROUGH (10&ndash;12 MIN)</span>
+          <span class="console-tag" id="home-video-badge">PLACEHOLDER &middot; SUBWAY SURFERS</span>
+        </div>
+        <div class="video-console-grid">
+          <div class="video-embed-frame">
+            <iframe
+              id="home-video-iframe"
+              src="https://www.youtube.com/embed/i0M4ARe9v0Y?loop=1&amp;playlist=i0M4ARe9v0Y&amp;rel=0"
+              title="node_pool IS 201 Presentation and Simulator Walkthrough"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+              loading="lazy"
+            ></iframe>
+          </div>
+          <div class="video-agenda-col">
+            <div class="codex-sublabel">WALKTHROUGH ORDER</div>
+            <div class="video-chapters-list" id="home-video-chapters"></div>
+            <p class="quiet-disclaimer compact-top" id="home-video-caption"></p>
+          </div>
         </div>
       </div>
     </section>
@@ -267,7 +305,7 @@
       </div>
       <div class="accordion-stack" id="interactions-codex-stack"></div>
 
-      <h3 class="mini-section-heading">BENCHMARKS, GROUNDING &amp; SOURCE ARCHIVE</h3>
+      <h3 class="mini-section-heading">BENCHMARKS, GROUNDING &amp; ASSUMPTIONS</h3>
       <div class="accordion-stack">
         <details class="disclosure-drawer">
           <summary class="disclosure-summary">
@@ -301,18 +339,41 @@
             <div class="concepts-grid" id="course-concepts-grid"></div>
           </div>
         </details>
-
-        <details class="disclosure-drawer" id="references-drawer">
-          <summary class="disclosure-summary">
-            <span><span class="disc-glyph"></span>Consolidated Source Archive (APA)</span>
-            <span class="disclosure-hint" id="references-count-badge">28 Sources</span>
-          </summary>
-          <div class="disclosure-body">
-            <div class="ref-filter-bar" id="references-filter-bar" role="group" aria-label="Filter references by topic"></div>
-            <div class="ref-archive-list" id="references-archive-list"></div>
-          </div>
-        </details>
       </div>
+
+      <div class="section-next-bar">
+        <span>Full APA bibliography, AI declaration &amp; member contributions</span>
+        <button type="button" class="btn-action-sm" data-tab-target="credits">
+          References &amp; Credits &rarr;
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         4. REFERENCES, AI USE, AND CONTRIBUTIONS (DEDICATED 4TH PAGE)
+         ================================================================== -->
+    <section class="tab-panel" id="panel-credits" data-section="credits">
+      <div class="briefing-callout compact-briefing">
+        <p class="eyebrow" id="credits-eyebrow">PAGE 4 &middot; REFERENCES, AI USE, AND CONTRIBUTIONS</p>
+        <h2 class="section-title compact-mb" id="credits-title">References, AI Use &amp; Member Contributions</h2>
+        <p class="quiet-disclaimer" id="credits-subtitle"></p>
+      </div>
+
+      <h3 class="mini-section-heading">WHO DID WHAT &mdash; MEMBER CONTRIBUTIONS</h3>
+      <div class="table-scroll-wrap contributions-wrap" id="contributions-table-wrap"></div>
+
+      <h3 class="mini-section-heading">DECLARATION OF AI USE</h3>
+      <div class="briefing-callout ai-declaration-box">
+        <p class="overview-lead ai-summary-lead" id="ai-declaration-summary"></p>
+        <div class="tradeoffs-grid ai-cards-grid" id="ai-declaration-grid"></div>
+      </div>
+
+      <div class="codex-heading-row">
+        <h3 class="mini-section-heading no-margin">CONSOLIDATED REFERENCES (APA FORMAT)</h3>
+        <span class="disclosure-hint" id="references-count-badge">28 Sources</span>
+      </div>
+      <div class="ref-filter-bar" id="references-filter-bar" role="group" aria-label="Filter references by topic"></div>
+      <div class="ref-archive-list" id="references-archive-list"></div>
     </section>
   </main>
 
@@ -327,11 +388,12 @@
         <button type="button" class="footer-link-btn" data-tab-target="overview">Overview</button>
         <button type="button" class="footer-link-btn" data-tab-target="simulator">Simulator</button>
         <button type="button" class="footer-link-btn" data-tab-target="model">Model &amp; Ethics</button>
+        <button type="button" class="footer-link-btn" data-tab-target="credits">References &amp; Credits</button>
       </div>
     </div>
   </footer>
 
-  <script src="content.js?v=6.3"></script>
-  <script src="app.js?v=6.3"></script>
+  <script src="content.js?v=6.4"></script>
+  <script src="app.js?v=6.4"></script>
 </body>
 </html>

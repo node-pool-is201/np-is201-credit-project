@@ -409,6 +409,50 @@
     document.getElementById("hero-secondary-cta").textContent =
       CONTENT.hero.secondaryCta;
 
+    if (Array.isArray(CONTENT.meta.members)) {
+      const membersEl = document.getElementById("home-members-list");
+      if (membersEl) {
+        membersEl.innerHTML = CONTENT.meta.members
+          .map(function (m) {
+            return '<span class="member-chip">' + escapeHtml(m) + "</span>";
+          })
+          .join("");
+      }
+    }
+
+    if (CONTENT.hero.video) {
+      const vid = CONTENT.hero.video;
+      const vTitle = document.getElementById("home-video-title");
+      const vBadge = document.getElementById("home-video-badge");
+      const vIframe = document.getElementById("home-video-iframe");
+      const vCaption = document.getElementById("home-video-caption");
+      const vChaps = document.getElementById("home-video-chapters");
+      if (vTitle && vid.title) vTitle.textContent = vid.title;
+      if (vBadge && vid.badge) vBadge.textContent = vid.badge;
+      if (vIframe && vid.embedUrl && vIframe.getAttribute("src") !== vid.embedUrl) {
+        vIframe.setAttribute("src", vid.embedUrl);
+      }
+      if (vCaption && vid.caption) vCaption.textContent = vid.caption;
+      if (vChaps && Array.isArray(vid.chapters)) {
+        vChaps.innerHTML = vid.chapters
+          .map(function (ch) {
+            return (
+              '<div class="video-chapter-row">' +
+              '<span class="pipeline-num">[' +
+              escapeHtml(ch.step) +
+              "]</span>" +
+              "<div><strong>" +
+              escapeHtml(ch.title) +
+              "</strong><p>" +
+              escapeHtml(ch.detail) +
+              "</p></div>" +
+              "</div>"
+            );
+          })
+          .join("");
+      }
+    }
+
     document.getElementById("scenario-eyebrow").textContent =
       CONTENT.scenario.sectionEyebrow;
     document.getElementById("scenario-title").textContent = CONTENT.scenario.title;
@@ -1443,8 +1487,73 @@
       })
       .join("");
 
-    // 7. Consolidated APA Source Archive with Category Filter
+    // 7. Page 4: Member Contributions, Declaration of AI Use & APA Source Archive
+    renderCreditsPage();
     renderReferencesArchive();
+  }
+
+  function renderCreditsPage() {
+    const cp = CONTENT.creditsPage;
+    if (!cp) return;
+
+    const eyeEl = document.getElementById("credits-eyebrow");
+    const titleEl = document.getElementById("credits-title");
+    const subEl = document.getElementById("credits-subtitle");
+    if (eyeEl && cp.sectionEyebrow) eyeEl.textContent = cp.sectionEyebrow;
+    if (titleEl && cp.title) titleEl.textContent = cp.title;
+    if (subEl && cp.subtitle) subEl.textContent = cp.subtitle;
+
+    const contribWrap = document.getElementById("contributions-table-wrap");
+    if (contribWrap && Array.isArray(cp.contributions)) {
+      const rows = cp.contributions
+        .map(function (c) {
+          return (
+            "<tr>" +
+            '<td class="contrib-member-cell"><strong>' +
+            escapeHtml(c.member) +
+            "</strong></td>" +
+            '<td class="contrib-role-cell"><span class="ref-cat-badge">' +
+            escapeHtml(c.role) +
+            "</span></td>" +
+            "<td>" +
+            escapeHtml(c.contribution) +
+            "</td>" +
+            "</tr>"
+          );
+        })
+        .join("");
+
+      contribWrap.innerHTML =
+        '<table class="data-table contributions-table">' +
+        "<thead><tr><th>Member</th><th>Role</th><th>Specific Contributions</th></tr></thead>" +
+        "<tbody>" +
+        rows +
+        "</tbody></table>";
+    }
+
+    if (cp.aiDeclaration) {
+      const aiSumEl = document.getElementById("ai-declaration-summary");
+      const aiGridEl = document.getElementById("ai-declaration-grid");
+      if (aiSumEl && cp.aiDeclaration.summary) {
+        aiSumEl.textContent = cp.aiDeclaration.summary;
+      }
+      if (aiGridEl && Array.isArray(cp.aiDeclaration.items)) {
+        aiGridEl.innerHTML = cp.aiDeclaration.items
+          .map(function (item) {
+            return (
+              '<article class="concept-card ai-item-card">' +
+              '<div class="codex-sublabel">' +
+              escapeHtml(item.label.toUpperCase()) +
+              "</div>" +
+              '<p class="concept-desc">' +
+              escapeHtml(item.detail) +
+              "</p>" +
+              "</article>"
+            );
+          })
+          .join("");
+      }
+    }
   }
 
   function renderReferencesArchive() {
@@ -1521,7 +1630,7 @@
   // NAVIGATION & INTERACTIONS
   // --------------------------------------------------------------------------
   function switchTab(tabId, skipScroll) {
-    const validTabs = ["overview", "simulator", "model"];
+    const validTabs = ["overview", "simulator", "model", "credits"];
     if (validTabs.indexOf(tabId) === -1) return;
 
     state.activeTab = tabId;
