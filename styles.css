@@ -54,6 +54,9 @@ html {
 
 body {
   margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.5;
@@ -256,9 +259,20 @@ code {
    LAYOUT & TYPOGRAPHY HIERARCHY
    ============================================================================ */
 .main-container {
+  flex: 1 0 auto;
+  width: 100%;
   max-width: 1220px;
   margin: 0 auto;
-  padding: 1.65rem 1.5rem 3rem;
+  padding: 1.65rem 1.5rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+}
+
+body:not(.full-page-mode) #panel-overview.active {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .tab-panel {
@@ -1801,10 +1815,12 @@ body.full-page-mode .section-next-bar {
    FOOTER
    ============================================================================ */
 .site-footer {
+  margin-top: auto;
+  width: 100%;
   background: var(--bg-console);
   color: var(--ink-on-dark-muted);
   border-top: 2px solid var(--rule-heavy);
-  padding: 1.4rem 1.5rem;
+  padding: 1.05rem 1.5rem;
 }
 
 .footer-inner {
@@ -1813,11 +1829,12 @@ body.full-page-mode .section-next-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
+  gap: 1.25rem;
   flex-wrap: wrap;
 }
 
 .footer-brand-col {
+  flex: 1 1 480px;
   display: flex;
   align-items: baseline;
   gap: 0.85rem;
@@ -1875,7 +1892,7 @@ details[open] > summary .disc-glyph::before {
   grid-template-columns: 0.96fr 1.08fr;
   align-items: center;
   gap: 2.25rem;
-  min-height: 60vh;
+  min-height: auto;
 }
 
 .overview-scenario-col {
