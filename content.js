@@ -32,10 +32,10 @@ window.SITE_CONTENT = {
     "primaryCta": "Open Policy Simulator",
     "secondaryCta": "Model & Ethics",
     "video": {
-      "title": "PRESENTATION & DEMO WALKTHROUGH (10–12 MIN)",
-      "badge": "PLACEHOLDER · SUBWAY SURFERS",
-      "embedUrl": "https://www.youtube.com/embed/i0M4ARe9v0Y?loop=1&playlist=i0M4ARe9v0Y&rel=0",
-      "caption": "Placeholder gameplay video — replace hero.video.embedUrl in content.js with the final 10–12 min YouTube link.",
+      "title": "PRESENTATION & DEMO WALKTHROUGH",
+      "badge": "YOUTUBE · IS 201",
+      "embedUrl": "https://www.youtube.com/embed/c3j9fbVBTgE?rel=0",
+      "caption": "Group presentation and live simulator walkthrough by node_pool.",
       "chapters": [
         {
           "step": "01",
