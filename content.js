@@ -35,7 +35,7 @@ window.SITE_CONTENT = {
       "title": "PRESENTATION & DEMO WALKTHROUGH",
       "badge": "YOUTUBE · IS 201",
       "embedUrl": "https://www.youtube.com/embed/c3j9fbVBTgE?rel=0",
-      "caption": "Group presentation and live simulator walkthrough by node_pool (youtube.com/watch?v=c3j9fbVBTgE).",
+      "caption": "Group presentation and live simulator walkthrough by node_pool.",
       "chapters": [
         {
           "step": "01",
